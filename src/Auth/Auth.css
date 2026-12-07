@@ -1,0 +1,46 @@
+.auth-card {
+  max-width: 400px;
+  margin: 32px auto;
+  background-color: #fff;
+  border: 1px solid #337ab7;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.auth-header {
+  background-color: #337ab7;
+  color: #fff;
+  padding: 10px 16px;
+}
+
+.auth-header h1 {
+  font-size: 20px;
+  margin: 0;
+}
+
+.auth-body {
+  padding: 16px;
+}
+
+.auth-tagline {
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+
+.auth-submit {
+  width: 100%;
+  font-size: 16px;
+  padding: 8px 12px;
+}
+
+.auth-switch {
+  font-size: 14px;
+  text-align: center;
+  margin: 16px 0 0;
+}
+
+@media (max-width: 600px) {
+  .auth-card {
+    margin: 16px auto;
+  }
+}

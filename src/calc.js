@@ -1,0 +1,45 @@
+const LB_TO_KG = 0.45359237
+
+export const LIFTS = [
+  { key: 'squat', name: 'Squat' },
+  { key: 'bench', name: 'Bench Press' },
+  { key: 'deadlift', name: 'Deadlift' },
+]
+
+export function lbToKg(lb) {
+  return lb * LB_TO_KG
+}
+
+export function estimateOneRepMax(weight, reps, rpe) {
+  const effort = rpe ?? 10
+  if (reps === 1 && effort === 10) {
+    return weight
+  }
+  return weight * (1 + (reps + 10 - effort) / 30)
+}
+
+export function bestE1rmByLift(session) {
+  const best = { squat: null, bench: null, deadlift: null }
+  session.exercises.forEach((exercise) => {
+    if (!exercise.lift) {
+      return
+    }
+    exercise.sets.forEach((set) => {
+      const e1rm = estimateOneRepMax(set.weight, set.reps, set.rpe)
+      best[exercise.lift] = Math.max(best[exercise.lift] ?? 0, e1rm)
+    })
+  })
+  return best
+}
+
+const DOTS = {
+  male: { a: -0.0000010930, b: 0.0007391293, c: -0.1918759221, d: 24.0900756, e: -307.75076, min: 40, max: 210 },
+  female: { a: -0.0000010706, b: 0.0005158568, c: -0.1126655495, d: 13.6175032, e: -57.96288, min: 40, max: 150 },
+}
+
+export function dotsScore(totalLb, bodyweightLb, sex) {
+  const k = DOTS[sex]
+  const bw = Math.min(Math.max(lbToKg(bodyweightLb), k.min), k.max)
+  const denominator = k.a * bw ** 4 + k.b * bw ** 3 + k.c * bw ** 2 + k.d * bw + k.e
+  return (lbToKg(totalLb) * 500) / denominator
+}

@@ -1,0 +1,174 @@
+.dashboard-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.dashboard-top h1 {
+  margin: 0;
+}
+
+.dots-category {
+  width: 140px;
+}
+
+.dots-category select {
+  font-size: 14px;
+  padding: 4px 6px;
+}
+
+.stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  flex: 1 1 200px;
+  margin-bottom: 0;
+}
+
+.stat-card-summary {
+  background-color: #f5f5f5;
+}
+
+.stat-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b6b6b;
+  margin: 0;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 4px 0;
+}
+
+.stat-sub {
+  font-size: 13px;
+  margin: 0;
+}
+
+.stat-up {
+  color: #3c763d;
+  font-weight: 600;
+}
+
+.stat-down {
+  color: #a94442;
+  font-weight: 600;
+}
+
+.chart-empty {
+  text-align: center;
+  padding: 24px 0;
+}
+
+.lift-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.lift-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #6b6b6b;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 4px 12px;
+}
+
+.lift-option:hover {
+  color: #333;
+}
+
+.lift-option-active {
+  color: #333;
+  border-color: #337ab7;
+}
+
+.lift-swatch {
+  width: 16px;
+  height: 0;
+  border-top: 2px solid #b3b3b3;
+}
+
+.lift-swatch-dashed {
+  border-top-style: dashed;
+}
+
+.lift-option-active .lift-swatch {
+  border-top: 3px solid #337ab7;
+}
+
+.recent-count {
+  font-size: 14px;
+  margin: 0;
+}
+
+.recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.recent-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 14px;
+  padding: 8px 0;
+  border-top: 1px solid #ddd;
+}
+
+.recent-item:first-child {
+  border-top: none;
+}
+
+.recent-date {
+  width: 110px;
+  font-weight: 500;
+}
+
+.recent-exercises {
+  flex: 1;
+}
+
+.recent-empty {
+  text-align: center;
+  padding: 16px 0;
+}
+
+.recent-empty p {
+  margin-top: 0;
+}
+
+@media (max-width: 560px) {
+  .stat-card {
+    flex: 1 1 140px;
+  }
+
+  .stat-value {
+    font-size: 24px;
+  }
+
+  .recent-date {
+    flex: 1;
+  }
+
+  .recent-exercises {
+    order: 3;
+    width: 100%;
+    flex: none;
+  }
+}

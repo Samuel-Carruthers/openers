@@ -1,0 +1,6 @@
+# AI Use Documentation
+
+I used Claude (Anthropic) while building Openers.
+
+- **Proposal mockups:** Claude helped create the wireframe mockup images in my project proposal. Claude also assisted in the idea iteration phase, helping me brainstorm and flesh out potential ideas.
+- **Midpoint build:** Claude ran through my codebase to help resolve any edge cases I may have missed and checked general code quality.
