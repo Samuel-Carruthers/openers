@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { LIFTS, bestE1rmByLift } from '../calc.js'
+import { LIFTS, bestE1rmByLift } from './calc.js'
 
 const LINES = LIFTS.map((lift) => ({ ...lift, dash: lift.key === 'deadlift' ? '6 3' : '' }))
 

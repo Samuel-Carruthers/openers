@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { searchExercises } from '../wger.js'
+import { searchExercises } from './wger.js'
 import './ExerciseSearch.css'
 
 function ExerciseSearch({ onAdd, addedIds }) {

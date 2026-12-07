@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { signOut } from 'firebase/auth'
-import { auth } from '../firebase.js'
+import { auth } from './firebase.js'
 import './NavBar.css'
 
 function NavBar({ user, unsavedLog, setUnsavedLog }) {

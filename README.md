@@ -66,10 +66,15 @@ Openers is a powerlifting training log and meet planner built for HCDE 438 at th
 - `src/firebase.js`: Sets up Firebase and exports `db` and `auth`
 - `src/calc.js`: The list of main lifts plus the e1RM and DOTS calculations
 - `src/wger.js`: Loads the wger exercise list and searches it
-- `src/NavBar/`: `NavBar.jsx` and `NavBar.css`, the top navigation bar, log out button, and unsaved-session warning
-- `src/Auth/`: `Login.jsx`, `Signup.jsx`, and `Auth.css`, the log in and sign up pages
-- `src/Dashboard/`: `Dashboard.jsx` and `Dashboard.css` (home page), plus `StatCard.jsx`, `ProgressChart.jsx`, and `RecentSessions.jsx`
-- `src/LogSession/`: `LogSession.jsx` and `LogSession.css` (log form), plus `ExerciseBlock.jsx`, `SetRow.jsx`, `ExerciseSearch.jsx` / `ExerciseSearch.css`, and `sets.js` (helpers for checking and converting sets)
-- `src/MeetPlanner/`: `MeetPlanner.jsx`, a placeholder page for the meet planner
-- `src/NotFound/`: `NotFound.jsx`, the page shown for unknown URLs
+- `src/NavBar.jsx` / `NavBar.css`: The top navigation bar, log out button, and unsaved-session warning
+- `src/Login.jsx`, `src/Signup.jsx`, `src/Auth.css`: The log in and sign up pages
+- `src/Dashboard.jsx` / `Dashboard.css`: The home page
+- `src/StatCard.jsx`, `src/ProgressChart.jsx`, `src/RecentSessions.jsx`: Pieces of the dashboard
+- `src/LogSession.jsx` / `LogSession.css`: The log session form
+- `src/ExerciseBlock.jsx`, `src/SetRow.jsx`: One exercise and one set row in the log form
+- `src/ExerciseSearch.jsx` / `ExerciseSearch.css`: Accessory exercise search
+- `src/sets.js`: Helpers for checking and converting sets
+- `src/MeetPlanner.jsx`: A placeholder page for the meet planner
+- `src/NotFound.jsx`: The page shown for unknown URLs
+- `src/assets/`: Image assets
 - `firebase.json`: Firebase Hosting config

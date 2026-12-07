@@ -1,5 +1,5 @@
 import SetRow from './SetRow.jsx'
-import { estimateOneRepMax } from '../calc.js'
+import { estimateOneRepMax } from './calc.js'
 import { isBlankSet, isCompleteSet, parseSet } from './sets.js'
 
 function setE1rm(set) {
