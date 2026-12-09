@@ -1,6 +1,6 @@
 const RPE_OPTIONS = ['6', '6.5', '7', '7.5', '8', '8.5', '9', '9.5', '10']
 
-function SetRow({ set, setNumber, e1rm, onChange, onRemove }) {
+function SetField({ set, setNumber, e1rm, onChange, onRemove }) {
   return (
     <tr>
       <td className="set-number">{setNumber}</td>
@@ -49,4 +49,4 @@ function SetRow({ set, setNumber, e1rm, onChange, onRemove }) {
   )
 }
 
-export default SetRow
+export default SetField

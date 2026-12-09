@@ -4,7 +4,7 @@ import { collection, addDoc } from 'firebase/firestore'
 import { format } from 'date-fns'
 import { db } from './firebase.js'
 import { LIFTS } from './calc.js'
-import ExerciseBlock from './ExerciseBlock.jsx'
+import ExerciseCard from './ExerciseCard.jsx'
 import ExerciseSearch from './ExerciseSearch.jsx'
 import { isBlankSet, isCompleteSet, newSet, parseSet } from './sets.js'
 import './LogSession.css'
@@ -166,7 +166,7 @@ function LogSession({ user, onUnsavedChange }) {
       )}
 
       {exercises.map((exercise) => (
-        <ExerciseBlock
+        <ExerciseCard
           key={exercise.key}
           exercise={exercise}
           onSetChange={(setKey, field, value) => changeSet(exercise.key, setKey, field, value)}

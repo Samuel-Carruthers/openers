@@ -1,4 +1,4 @@
-import SetRow from './SetRow.jsx'
+import SetField from './SetField.jsx'
 import { estimateOneRepMax } from './calc.js'
 import { isBlankSet, isCompleteSet, parseSet } from './sets.js'
 
@@ -10,7 +10,7 @@ function setE1rm(set) {
   return Math.round(estimateOneRepMax(weight, reps, rpe))
 }
 
-function ExerciseBlock({ exercise, onSetChange, onAddSet, onRemoveSet, onRemove }) {
+function ExerciseCard({ exercise, onSetChange, onAddSet, onRemoveSet, onRemove }) {
   const e1rms = exercise.sets.map(setE1rm)
   const completed = e1rms.filter((e1rm) => e1rm !== null)
 
@@ -21,7 +21,7 @@ function ExerciseBlock({ exercise, onSetChange, onAddSet, onRemoveSet, onRemove 
   }
 
   return (
-    <section className="card exercise-block">
+    <section className="card exercise-card">
       <div className="card-header">
         <h2>{exercise.name}</h2>
         <button type="button" className="btn btn-danger" onClick={handleRemove}>
@@ -42,7 +42,7 @@ function ExerciseBlock({ exercise, onSetChange, onAddSet, onRemoveSet, onRemove 
         </thead>
         <tbody>
           {exercise.sets.map((set, index) => (
-            <SetRow
+            <SetField
               key={set.key}
               set={set}
               setNumber={index + 1}
@@ -66,4 +66,4 @@ function ExerciseBlock({ exercise, onSetChange, onAddSet, onRemoveSet, onRemove 
   )
 }
 
-export default ExerciseBlock
+export default ExerciseCard

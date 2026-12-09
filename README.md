@@ -71,7 +71,7 @@ Openers is a powerlifting training log and meet planner built for HCDE 438 at th
 - `src/Dashboard.jsx` / `Dashboard.css`: The home page
 - `src/StatCard.jsx`, `src/ProgressChart.jsx`, `src/RecentSessions.jsx`: Pieces of the dashboard
 - `src/LogSession.jsx` / `LogSession.css`: The log session form
-- `src/ExerciseBlock.jsx`, `src/SetRow.jsx`: One exercise and one set row in the log form
+- `src/ExerciseCard.jsx`, `src/SetField.jsx`: One exercise and one set row in the log form
 - `src/ExerciseSearch.jsx` / `ExerciseSearch.css`: Accessory exercise search
 - `src/sets.js`: Helpers for checking and converting sets
 - `src/MeetPlanner.jsx`: A placeholder page for the meet planner
