@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { collection, addDoc } from 'firebase/firestore'
+import { useNavigate, useParams } from 'react-router-dom'
+import { addDoc, collection, doc, getDoc, updateDoc } from 'firebase/firestore'
 import { format } from 'date-fns'
 import { db } from './firebase.js'
 import { LIFTS } from './calc.js'
@@ -15,9 +15,52 @@ function LogSession({ user, onUnsavedChange }) {
   const [exercises, setExercises] = useState([])
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [original, setOriginal] = useState('')
   const navigate = useNavigate()
+  const { sessionId } = useParams()
+  const editing = sessionId !== undefined
+  const [loading, setLoading] = useState(editing)
 
-  const hasUnsavedWork = !saving && (exercises.length > 0 || bodyweight !== '')
+  const current = JSON.stringify({ date, bodyweight, exercises })
+  let hasUnsavedWork = !saving && (exercises.length > 0 || bodyweight !== '')
+  if (editing) {
+    hasUnsavedWork = !saving && original !== '' && current !== original
+  }
+
+  useEffect(() => {
+    if (!editing) {
+      return
+    }
+    async function loadSession() {
+      try {
+        const sessionDoc = await getDoc(doc(db, 'sessions', sessionId))
+        if (!sessionDoc.exists() || sessionDoc.data().userId !== user.uid) {
+          setError('Could not find this session.')
+        } else {
+          const session = sessionDoc.data()
+          const loadedBodyweight = session.bodyweight === null ? '' : String(session.bodyweight)
+          const loadedExercises = session.exercises.map((exercise) => ({
+            key: crypto.randomUUID(),
+            name: exercise.name,
+            lift: exercise.lift,
+            wgerId: exercise.wgerId,
+            sets: exercise.sets.map((set) => (
+              newSet(String(set.weight), String(set.reps), set.rpe === null ? '' : String(set.rpe))
+            )),
+          }))
+          setDate(session.date)
+          setBodyweight(loadedBodyweight)
+          setExercises(loadedExercises)
+          setOriginal(JSON.stringify({ date: session.date, bodyweight: loadedBodyweight, exercises: loadedExercises }))
+        }
+      } catch (err) {
+        console.error(err)
+        setError('Could not load this session. Please refresh to try again.')
+      }
+      setLoading(false)
+    }
+    loadSession()
+  }, [editing, sessionId, user])
 
   useEffect(() => {
     onUnsavedChange(hasUnsavedWork)
@@ -95,16 +138,25 @@ function LogSession({ user, onUnsavedChange }) {
       sets: exercise.sets.filter((set) => !isBlankSet(set)).map(parseSet),
     }))
 
+    const sessionData = {
+      date,
+      bodyweight: bodyweight === '' ? null : Number(bodyweight),
+      exercises: savedExercises,
+    }
+
     setSaving(true)
     try {
-      await addDoc(collection(db, 'sessions'), {
-        userId: user.uid,
-        date,
-        bodyweight: bodyweight === '' ? null : Number(bodyweight),
-        exercises: savedExercises,
-        createdAt: Date.now(),
-      })
-      navigate('/')
+      if (editing) {
+        await updateDoc(doc(db, 'sessions', sessionId), sessionData)
+        navigate('/sessions/' + sessionId)
+      } else {
+        await addDoc(collection(db, 'sessions'), {
+          ...sessionData,
+          userId: user.uid,
+          createdAt: Date.now(),
+        })
+        navigate('/')
+      }
     } catch (err) {
       console.error(err)
       setError('Could not save the session. Check your connection and try again.')
@@ -112,12 +164,20 @@ function LogSession({ user, onUnsavedChange }) {
     }
   }
 
+  if (loading) {
+    return <p className="loading">Loading your session…</p>
+  }
+
+  if (editing && original === '') {
+    return <p className="error">{error}</p>
+  }
+
   const addedLifts = exercises.map((exercise) => exercise.lift)
   const addedWgerIds = exercises.map((exercise) => exercise.wgerId)
 
   return (
     <form className="log-session" onSubmit={handleSubmit} noValidate>
-      <h1>Log session</h1>
+      <h1>{editing ? 'Edit session' : 'Log session'}</h1>
 
       <div className="card">
         <div className="session-details">
@@ -190,7 +250,7 @@ function LogSession({ user, onUnsavedChange }) {
 
       <div className="save-row">
         <button type="submit" className="btn btn-primary" disabled={saving}>
-          {saving ? 'Saving…' : 'Save session'}
+          {saving ? 'Saving…' : editing ? 'Save changes' : 'Save session'}
         </button>
       </div>
     </form>

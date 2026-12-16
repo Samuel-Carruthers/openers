@@ -8,6 +8,7 @@ import Signup from './Signup.jsx'
 import Dashboard from './Dashboard.jsx'
 import LogSession from './LogSession.jsx'
 import MeetPlanner from './MeetPlanner.jsx'
+import SessionDetail from './SessionDetail.jsx'
 import NotFound from './NotFound.jsx'
 
 function RequireUser({ user, children }) {
@@ -28,7 +29,10 @@ const PAGE_TITLES = {
 function PageTitle() {
   const location = useLocation()
   useEffect(() => {
-    const title = PAGE_TITLES[location.pathname] || 'Page not found'
+    let title = PAGE_TITLES[location.pathname] || 'Page not found'
+    if (location.pathname.startsWith('/sessions/')) {
+      title = location.pathname.endsWith('/edit') ? 'Edit session' : 'Session'
+    }
     document.title = title + ' · Openers'
   }, [location.pathname])
   return null
@@ -57,7 +61,9 @@ function App() {
           <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
           <Route path="/signup" element={user ? <Navigate to="/" /> : <Signup />} />
           <Route path="/" element={<RequireUser user={user}><Dashboard user={user} /></RequireUser>} />
-          <Route path="/log" element={<RequireUser user={user}><LogSession user={user} onUnsavedChange={setUnsavedLog} /></RequireUser>} />
+          <Route path="/log" element={<RequireUser user={user}><LogSession key="new" user={user} onUnsavedChange={setUnsavedLog} /></RequireUser>} />
+          <Route path="/sessions/:sessionId" element={<RequireUser user={user}><SessionDetail user={user} /></RequireUser>} />
+          <Route path="/sessions/:sessionId/edit" element={<RequireUser user={user}><LogSession key="edit" user={user} onUnsavedChange={setUnsavedLog} /></RequireUser>} />
           <Route path="/meet" element={<RequireUser user={user}><MeetPlanner user={user} /></RequireUser>} />
           <Route path="*" element={<NotFound />} />
         </Routes>

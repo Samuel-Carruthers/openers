@@ -24,7 +24,7 @@ function RecentSessions({ sessions }) {
         <ul className="recent-list">
           {recent.map((session) => (
             <li key={session.id} className="recent-item">
-              <span className="recent-date">{format(parseISO(session.date), 'EEE, MMM d')}</span>
+              <Link to={'/sessions/' + session.id} className="recent-date">{format(parseISO(session.date), 'EEE, MMM d')}</Link>
               <span className="recent-exercises">
                 {session.exercises.map((exercise) => exercise.name).join(', ')}
               </span>
