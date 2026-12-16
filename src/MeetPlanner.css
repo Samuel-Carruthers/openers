@@ -1,0 +1,38 @@
+.meet-planner {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.meet-form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.meet-form-row .field {
+  flex: 1;
+}
+
+.meet-form-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.meet-countdown {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 4px 0;
+}
+
+.meet-details {
+  font-size: 14px;
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .meet-form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+}

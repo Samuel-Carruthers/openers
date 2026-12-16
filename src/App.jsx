@@ -58,7 +58,7 @@ function App() {
           <Route path="/signup" element={user ? <Navigate to="/" /> : <Signup />} />
           <Route path="/" element={<RequireUser user={user}><Dashboard user={user} /></RequireUser>} />
           <Route path="/log" element={<RequireUser user={user}><LogSession user={user} onUnsavedChange={setUnsavedLog} /></RequireUser>} />
-          <Route path="/meet" element={<RequireUser user={user}><MeetPlanner /></RequireUser>} />
+          <Route path="/meet" element={<RequireUser user={user}><MeetPlanner user={user} /></RequireUser>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
