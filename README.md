@@ -2,6 +2,8 @@
 
 Openers is a powerlifting training log and meet planner built for HCDE 438 at the University of Washington. Lifters log their squat, bench press, deadlift, and accessory work, track their estimated one rep max (e1RM) for each lift over time, and see their DOTS score. All weights are in pounds (lb).
 
+Live site: [add your Firebase Hosting URL]
+
 ## Powerlifting terms
 
 - **Openers**: in a meet, lifters get three attempts at each lift. The opener is the first attempt. It is usually a weight they are confident they can make, which is where the app's name comes from. The second and third attempts go heavier.
@@ -26,12 +28,11 @@ Openers is a powerlifting training log and meet planner built for HCDE 438 at th
 - Progress chart of e1RM over time that covers all logged sessions, with one lift highlighted at a time
 - Recent sessions list
 - DOTS score from your total and latest bodyweight, with a men's or women's category saved to your profile
-
-### Planned
-
-- Meet planner: meet name, date, and weight class with a countdown, suggested opener, second, and third attempts from your logged lifts, and a plate calculator (the page is a placeholder for now)
-- Edit and delete past sessions
-- Deploy with Firebase Hosting
+- View any past session from the recent sessions list, then edit it or delete it
+- Meet planner with your meet's name, date, and weight class and a countdown to meet day
+- Suggested opener, second, and third attempts for each lift from your recent e1RM, with a planned total and a note when a lift has not been logged in over 8 weeks
+- Plate calculator that shows the plates for each side of the bar, and loads any suggested attempt with one click
+- Deployed with Firebase Hosting
 
 ### Stretch goals
 
@@ -52,11 +53,14 @@ Openers is a powerlifting training log and meet planner built for HCDE 438 at th
 
 - `sessions`: one document per logged session with `userId`, `date`, `bodyweight`, `createdAt`, and a list of `exercises`. Each exercise has a `name`, a `lift` (`squat`, `bench`, `deadlift`, or `null` for accessories), a `wgerId`, and `sets` of `weight`, `reps`, and `rpe`.
 - `profiles`: one document per user (the document ID is the user's ID) with `userId` and `sex`, used for the DOTS category.
+- `meets`: one document per user (the document ID is the user's ID) with `userId`, `name`, `date`, and `weightClass` for their next meet.
 
 ## Calculations
 
 - e1RM uses the Epley formula adjusted for RPE: `weight × (1 + (reps + (10 − RPE)) / 30)`. A set with no RPE counts as RPE 10, and a single at RPE 10 is just the weight.
 - DOTS converts the total and bodyweight to kg and uses the standard men's or women's DOTS coefficients.
+- Suggested attempts start from the best e1RM in the 4 weeks before the latest session for that lift. The opener is 90%, the second is 95%, and the third is 100%, each rounded to the nearest 5 lb.
+- The plate calculator assumes a 45 lb bar and 45, 35, 25, 10, 5, and 2.5 lb plates, and loads the heaviest plates first.
 
 ## Project structure
 
@@ -64,7 +68,7 @@ Openers is a powerlifting training log and meet planner built for HCDE 438 at th
 - `src/App.jsx`: Router, routes, page titles, and tracking the logged-in user
 - `src/index.css`: Shared styles (cards, buttons, form fields)
 - `src/firebase.js`: Sets up Firebase and exports `db` and `auth`
-- `src/calc.js`: The list of main lifts plus the e1RM and DOTS calculations
+- `src/calc.js`: The list of main lifts plus the e1RM, DOTS, attempt, and plate calculations
 - `src/wger.js`: Loads the wger exercise list and searches it
 - `src/NavBar.jsx` / `NavBar.css`: The top navigation bar, log out button, and unsaved-session warning
 - `src/Login.jsx`, `src/Signup.jsx`, `src/Auth.css`: The log in and sign up pages
@@ -74,7 +78,23 @@ Openers is a powerlifting training log and meet planner built for HCDE 438 at th
 - `src/ExerciseCard.jsx`, `src/SetField.jsx`: One exercise and one set row in the log form
 - `src/ExerciseSearch.jsx` / `ExerciseSearch.css`: Accessory exercise search
 - `src/sets.js`: Helpers for checking and converting sets
-- `src/MeetPlanner.jsx`: A placeholder page for the meet planner
+- `src/SessionDetail.jsx` / `SessionDetail.css`: One past session, with edit and delete buttons (editing reuses the log session form)
+- `src/MeetPlanner.jsx` / `MeetPlanner.css`: The meet planner page
+- `src/MeetForm.jsx`, `src/MeetCountdown.jsx`: Adding or editing your meet, and the countdown card
+- `src/AttemptPlan.jsx`, `src/PlateCalculator.jsx`: Suggested attempts and the plate calculator
 - `src/NotFound.jsx`: The page shown for unknown URLs
 - `src/assets/`: Image assets
 - `firebase.json`: Firebase Hosting config
+
+## Running locally
+
+1. Run `npm install`
+2. Add your Firebase web config to `src/firebaseConfig.js`
+3. Run `npm run dev`
+
+## Deploying
+
+1. Run `npx firebase login`
+2. Run `npx firebase use --add` and pick your Firebase project (first time only)
+3. Run `npm run build`
+4. Run `npx firebase deploy --only hosting`
