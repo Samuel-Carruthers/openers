@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { differenceInDays, format, parseISO } from 'date-fns'
+import { differenceInCalendarDays, format, parseISO } from 'date-fns'
 import {
   CartesianGrid,
   Line,
@@ -9,15 +9,16 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { LIFTS, bestE1rmByLift } from './calc.js'
+import { LIFTS, e1rmHistory } from './calc.js'
 
 const LINES = LIFTS.map((lift) => ({ ...lift, dash: lift.key === 'deadlift' ? '6 3' : '' }))
 
+// These match .lift-option-active and .lift-swatch in Dashboard.css
 const FOCUS_COLOR = '#337ab7'
 const MUTED_COLOR = '#b3b3b3'
 
 function yTicks(points) {
-  const values = points.flatMap((p) => LINES.map((line) => p[line.key])).filter((v) => v !== null)
+  const values = points.flatMap((point) => LINES.map((line) => point[line.key])).filter((value) => value !== null)
   const min = Math.min(...values)
   const max = Math.max(...values)
   const step = max - min > 300 ? 100 : 50
@@ -32,20 +33,17 @@ function yTicks(points) {
 
 function buildPoints(sessions) {
   const points = []
-  sessions.forEach((session) => {
-    const best = bestE1rmByLift(session)
-    let point = points.find((p) => p.date === session.date)
-    if (!point) {
-      point = { date: session.date, squat: null, bench: null, deadlift: null }
-      points.push(point)
-    }
-    LINES.forEach((line) => {
-      if (best[line.key] !== null) {
-        point[line.key] = Math.max(point[line.key] ?? 0, Math.round(best[line.key]))
+  LINES.forEach((line) => {
+    e1rmHistory(sessions, line.key).forEach((row) => {
+      let point = points.find((existing) => existing.date === row.date)
+      if (!point) {
+        point = { date: row.date, squat: null, bench: null, deadlift: null }
+        points.push(point)
       }
+      point[line.key] = Math.round(row.e1rm)
     })
   })
-  return points.filter((p) => LINES.some((line) => p[line.key] !== null))
+  return points.sort((a, b) => a.date.localeCompare(b.date))
 }
 
 function ProgressChart({ sessions }) {
@@ -53,7 +51,7 @@ function ProgressChart({ sessions }) {
 
   const points = buildPoints(sessions)
   const ticks = points.length > 0 ? yTicks(points) : []
-  const days = points.length > 0 ? differenceInDays(parseISO(points[points.length - 1].date), parseISO(points[0].date)) : 0
+  const days = points.length > 0 ? differenceInCalendarDays(parseISO(points[points.length - 1].date), parseISO(points[0].date)) : 0
   const dateFormat = days > 365 ? 'MMM yyyy' : 'MMM d'
   const focusLine = LINES.find((line) => line.key === focus)
   const linesInDrawOrder = LINES.filter((line) => line.key !== focus).concat(focusLine)
@@ -69,7 +67,8 @@ function ProgressChart({ sessions }) {
           <button
             key={line.key}
             type="button"
-            className={focus === line.key ? 'lift-option lift-option-active' : 'lift-option'}
+            className={focus === line.key ? 'btn lift-option lift-option-active' : 'btn lift-option'}
+            aria-pressed={focus === line.key}
             onClick={() => setFocus(line.key)}
           >
             <span className={line.dash ? 'lift-swatch lift-swatch-dashed' : 'lift-swatch'}></span>

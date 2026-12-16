@@ -1,6 +1,10 @@
-import { format, parseISO, subDays } from 'date-fns'
+import { differenceInCalendarDays, parseISO } from 'date-fns'
 
 const LB_TO_KG = 0.45359237
+
+// Days of training that count as "recent", and when a lift's data counts as old
+export const RECENT_DAYS = 28
+export const STALE_DAYS = 56
 
 export const LIFTS = [
   { key: 'squat', name: 'Squat' },
@@ -12,7 +16,7 @@ function lbToKg(lb) {
   return lb * LB_TO_KG
 }
 
-export function estimateOneRepMax(weight, reps, rpe) {
+function estimateOneRepMax(weight, reps, rpe) {
   const effort = rpe ?? 10
   if (reps === 1 && effort === 10) {
     return weight
@@ -24,7 +28,7 @@ export function roundedE1rm(set) {
   return Math.round(estimateOneRepMax(set.weight, set.reps, set.rpe))
 }
 
-export function bestE1rmByLift(session) {
+function bestE1rmByLift(session) {
   const best = { squat: null, bench: null, deadlift: null }
   session.exercises.forEach((exercise) => {
     if (!exercise.lift) {
@@ -67,10 +71,6 @@ export function dotsScore(totalLb, bodyweightLb, sex) {
   return (lbToKg(totalLb) * 500) / denominator
 }
 
-function roundToNearest(weight, step) {
-  return Math.round(weight / step) * step
-}
-
 export function recentBestE1rm(sessions, lift) {
   const rows = e1rmHistory(sessions, lift)
 
@@ -79,8 +79,9 @@ export function recentBestE1rm(sessions, lift) {
   }
 
   const latestDate = rows[rows.length - 1].date
-  const cutoff = format(subDays(parseISO(latestDate), 28), 'yyyy-MM-dd')
-  const recent = rows.filter((row) => row.date >= cutoff)
+  const recent = rows.filter((row) => (
+    differenceInCalendarDays(parseISO(latestDate), parseISO(row.date)) <= RECENT_DAYS
+  ))
   return {
     e1rm: Math.max(...recent.map((row) => row.e1rm)),
     date: latestDate,
@@ -90,7 +91,7 @@ export function recentBestE1rm(sessions, lift) {
 const ATTEMPT_PERCENTS = [0.9, 0.95, 1]
 
 export function suggestAttempts(e1rm) {
-  return ATTEMPT_PERCENTS.map((percent) => roundToNearest(e1rm * percent, 5))
+  return ATTEMPT_PERCENTS.map((percent) => Math.round((e1rm * percent) / 5) * 5)
 }
 
 export const BAR_WEIGHT = 45

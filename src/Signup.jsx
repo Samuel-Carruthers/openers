@@ -21,7 +21,7 @@ function Signup() {
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     setError('')
 
@@ -31,15 +31,14 @@ function Signup() {
     }
 
     setLoading(true)
-    createUserWithEmailAndPassword(auth, email, password)
-      .then(() => {
-        navigate('/')
-      })
-      .catch((err) => {
-        console.error('Error signing up:', err)
-        setError(getErrorMessage(err.code))
-        setLoading(false)
-      })
+    try {
+      await createUserWithEmailAndPassword(auth, email, password)
+      navigate('/', { replace: true })
+    } catch (err) {
+      console.error(err)
+      setError(getErrorMessage(err.code))
+      setLoading(false)
+    }
   }
 
   return (

@@ -1,5 +1,5 @@
 import { differenceInCalendarDays, format, parseISO } from 'date-fns'
-import { LIFTS, recentBestE1rm, suggestAttempts } from './calc.js'
+import { LIFTS, STALE_DAYS, recentBestE1rm, suggestAttempts } from './calc.js'
 
 function AttemptPlan({ sessions, onPickWeight }) {
   const rows = LIFTS.map((lift) => {
@@ -37,7 +37,7 @@ function AttemptPlan({ sessions, onPickWeight }) {
             <tr key={row.key}>
               <td>
                 {row.name}
-                {row.recent && differenceInCalendarDays(new Date(), parseISO(row.recent.date)) > 56 && (
+                {row.recent && differenceInCalendarDays(new Date(), parseISO(row.recent.date)) > STALE_DAYS && (
                   <span className="attempt-stale">Last logged {format(parseISO(row.recent.date), 'MMM d')}</span>
                 )}
               </td>
@@ -48,7 +48,7 @@ function AttemptPlan({ sessions, onPickWeight }) {
                   <td className="muted">{Math.round(row.recent.e1rm)} lb</td>
                   {row.attempts.map((weight, index) => (
                     <td key={index}>
-                      <button type="button" className="attempt-weight" onClick={() => onPickWeight(weight)}>
+                      <button type="button" className="btn attempt-weight" onClick={() => onPickWeight(weight)}>
                         {weight} lb
                       </button>
                     </td>

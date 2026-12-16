@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { addDoc, collection, doc, updateDoc } from 'firebase/firestore'
 import { format } from 'date-fns'
 import { db, getOwnSession } from './firebase.js'
@@ -62,14 +62,25 @@ function LogSession({ user, onUnsavedChange }) {
 
   useEffect(() => {
     onUnsavedChange(hasUnsavedWork)
-    return () => onUnsavedChange(false)
+
+    function handleBeforeUnload(e) {
+      e.preventDefault()
+    }
+    if (hasUnsavedWork) {
+      window.addEventListener('beforeunload', handleBeforeUnload)
+    }
+
+    return () => {
+      onUnsavedChange(false)
+      window.removeEventListener('beforeunload', handleBeforeUnload)
+    }
   }, [hasUnsavedWork, onUnsavedChange])
 
   function handleCancel() {
     if (hasUnsavedWork && !window.confirm('Discard your changes to this session?')) {
       return
     }
-    navigate('/sessions/' + sessionId)
+    navigate('/sessions/' + sessionId, { replace: true })
   }
 
   function addExercise(name, lift, wgerId) {
@@ -120,10 +131,10 @@ function LogSession({ user, onUnsavedChange }) {
     for (const exercise of exercises) {
       const badIndex = exercise.sets.findIndex((set) => !isBlankSet(set) && !isCompleteSet(set))
       if (badIndex !== -1) {
-        return `${exercise.name} set ${badIndex + 1} needs a weight above 0 and a whole number of reps.`
+        return exercise.name + ' set ' + (badIndex + 1) + ' needs a weight above 0 and a whole number of reps.'
       }
       if (exercise.sets.every(isBlankSet)) {
-        return `${exercise.name} has no completed sets. Enter weight and reps, or remove the exercise.`
+        return exercise.name + ' has no completed sets. Enter weight and reps, or remove the exercise.'
       }
     }
     return ''
@@ -154,14 +165,14 @@ function LogSession({ user, onUnsavedChange }) {
     try {
       if (editing) {
         await updateDoc(doc(db, 'sessions', sessionId), sessionData)
-        navigate('/sessions/' + sessionId)
+        navigate('/sessions/' + sessionId, { replace: true })
       } else {
         await addDoc(collection(db, 'sessions'), {
           ...sessionData,
           userId: user.uid,
           createdAt: Date.now(),
         })
-        navigate('/')
+        navigate('/', { replace: true })
       }
     } catch (err) {
       console.error(err)
@@ -175,7 +186,12 @@ function LogSession({ user, onUnsavedChange }) {
   }
 
   if (editing && original === '') {
-    return <p className="error">{error}</p>
+    return (
+      <div className="card">
+        <p className="error">{error}</p>
+        <Link to="/">Go to dashboard</Link>
+      </div>
+    )
   }
 
   const addedLifts = exercises.map((exercise) => exercise.lift)
@@ -186,7 +202,7 @@ function LogSession({ user, onUnsavedChange }) {
       <h1>{editing ? 'Edit session' : 'Log session'}</h1>
 
       <div className="card">
-        <div className="session-details">
+        <div className="field-row">
           <div className="field">
             <label htmlFor="session-date">Date</label>
             <input
@@ -254,7 +270,7 @@ function LogSession({ user, onUnsavedChange }) {
 
       {error && <p className="error">{error}</p>}
 
-      <div className="save-row">
+      <div className="button-row save-row">
         {editing && (
           <button type="button" className="btn" onClick={handleCancel} disabled={saving}>
             Cancel

@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { format, parseISO } from 'date-fns'
 
 function RecentSessions({ sessions }) {
-  const recent = sessions.slice(-5).reverse()
+  const [showAll, setShowAll] = useState(false)
+  const shown = showAll ? sessions : sessions.slice(-5)
+  const recent = shown.slice().reverse()
 
   return (
     <section className="card">
@@ -34,6 +37,12 @@ function RecentSessions({ sessions }) {
             </li>
           ))}
         </ul>
+      )}
+
+      {sessions.length > 5 && (
+        <button type="button" className="btn recent-toggle" onClick={() => setShowAll(!showAll)}>
+          {showAll ? 'Show recent only' : 'Show all ' + sessions.length + ' sessions'}
+        </button>
       )}
     </section>
   )

@@ -10,7 +10,7 @@ function NavBar({ user, unsavedLog }) {
     if (!unsavedLog) {
       return true
     }
-    return window.confirm('Leave this page? The session you are logging has not been saved.')
+    return window.confirm('Leave this page? Your unsaved session changes will be lost.')
   }
 
   function handleLinkClick(e) {
@@ -19,17 +19,16 @@ function NavBar({ user, unsavedLog }) {
     }
   }
 
-  function handleLogout() {
+  async function handleLogout() {
     if (!okToLeave()) {
       return
     }
-    signOut(auth)
-      .then(() => {
-        navigate('/login')
-      })
-      .catch((error) => {
-        console.error('Error logging out:', error)
-      })
+    try {
+      await signOut(auth)
+      navigate('/login', { replace: true })
+    } catch (err) {
+      console.error(err)
+    }
   }
 
   return (

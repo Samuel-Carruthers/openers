@@ -23,12 +23,12 @@ Live site: [add your Firebase Hosting URL]
 - Log a training session: date, bodyweight, and exercises with sets of weight, reps, and RPE
 - Quick-add buttons for squat, bench press, and deadlift, with a live e1RM for each set
 - Search accessory exercises from the wger exercise database
-- Warning before leaving the log page with an unsaved session
+- Warning before leaving the log or edit page with unsaved changes, from the nav bar, a refresh, or closing the tab (the browser's Back button is not covered)
 - Dashboard with the current e1RM for each lift and how much it changed over the last 4 or more weeks
 - Progress chart of e1RM over time that covers all logged sessions, with one lift highlighted at a time
-- Recent sessions list
+- Recent sessions list, with a button to show all sessions
 - DOTS score from your total and latest bodyweight, with a men's or women's category saved to your profile
-- View any past session from the recent sessions list, then edit it or delete it
+- View any past session from the sessions list, then edit it or delete it
 - Meet planner with your meet's name, date, and weight class and a countdown to meet day
 - Suggested opener, second, and third attempts for each lift from your recent e1RM, with a planned total and a note when a lift has not been logged in over 8 weeks
 - Plate calculator that shows the plates for each side of the bar, and loads any suggested attempt with one click
@@ -67,7 +67,7 @@ Live site: [add your Firebase Hosting URL]
 - `src/main.jsx`: Entry point that renders `App`
 - `src/App.jsx`: Router, routes, page titles, and tracking the logged-in user
 - `src/index.css`: Shared styles (cards, buttons, form fields)
-- `src/firebase.js`: Sets up Firebase and exports `db` and `auth`
+- `src/firebase.js`: Sets up Firebase, exports `db` and `auth`, and loads sessions (`loadSessions`, `getOwnSession`)
 - `src/calc.js`: The list of main lifts plus the e1RM, DOTS, attempt, and plate calculations
 - `src/wger.js`: Loads the wger exercise list and searches it
 - `src/NavBar.jsx` / `NavBar.css`: The top navigation bar, log out button, and unsaved-session warning

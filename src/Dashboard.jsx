@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
-import { differenceInDays, parseISO } from 'date-fns'
+import { differenceInCalendarDays, parseISO } from 'date-fns'
 import { db, loadSessions } from './firebase.js'
-import { LIFTS, dotsScore, e1rmHistory } from './calc.js'
+import { LIFTS, RECENT_DAYS, dotsScore, e1rmHistory } from './calc.js'
 import StatCard from './StatCard.jsx'
 import ProgressChart from './ProgressChart.jsx'
 import RecentSessions from './RecentSessions.jsx'
@@ -16,8 +16,8 @@ function liftStat(sessions, lift) {
   }
 
   const latest = rows[rows.length - 1]
-  const daysBefore = (row) => differenceInDays(parseISO(latest.date), parseISO(row.date))
-  const earlier = rows.filter((row) => daysBefore(row) >= 28).pop()
+  const daysBefore = (row) => differenceInCalendarDays(parseISO(latest.date), parseISO(row.date))
+  const earlier = rows.filter((row) => daysBefore(row) >= RECENT_DAYS).pop()
 
   if (!earlier) {
     return { current: latest.e1rm, sub: 'No earlier data', tone: null }
@@ -48,8 +48,8 @@ function Dashboard({ user }) {
         setSessions(await loadSessions(user.uid))
 
         const profile = await getDoc(doc(db, 'profiles', user.uid))
-        if (profile.exists()) {
-          setSex(profile.data().sex)
+        if (profile.exists() && profile.data().sex === 'female') {
+          setSex('female')
         }
       } catch (err) {
         console.error(err)
@@ -68,7 +68,7 @@ function Dashboard({ user }) {
       await setDoc(doc(db, 'profiles', user.uid), { userId: user.uid, sex: newSex })
     } catch (err) {
       console.error(err)
-      setProfileError('Could not save your DOTS category.')
+      setProfileError('Could not save your DOTS category. Check your connection and try again.')
     }
   }
 
@@ -77,19 +77,23 @@ function Dashboard({ user }) {
   }
 
   if (error) {
-    return <p className="error">{error}</p>
+    return (
+      <div className="card">
+        <p className="error">{error}</p>
+      </div>
+    )
   }
 
   const stats = LIFTS.map((lift) => ({ ...lift, ...liftStat(sessions, lift.key) }))
 
-  const bodyweight = sessions.filter((s) => s.bodyweight).map((s) => s.bodyweight).pop()
-  const hasAllLifts = stats.every((s) => s.current !== null)
-  const total = hasAllLifts ? stats.reduce((sum, s) => sum + s.current, 0) : null
+  const bodyweight = sessions.filter((session) => session.bodyweight).map((session) => session.bodyweight).pop()
+  const hasAllLifts = stats.every((stat) => stat.current !== null)
+  const total = hasAllLifts ? stats.reduce((sum, stat) => sum + stat.current, 0) : null
   const dots = total && bodyweight ? dotsScore(total, bodyweight, sex) : null
 
   return (
     <div className="dashboard">
-      <div className="dashboard-top">
+      <div className="page-top">
         <h1>Dashboard</h1>
         <div className="dots-category">
           <label htmlFor="dots-sex">DOTS category</label>

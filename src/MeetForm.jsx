@@ -69,7 +69,7 @@ function MeetForm({ user, meet, onSaved, onCancel }) {
         />
       </div>
 
-      <div className="meet-form-row">
+      <div className="field-row">
         <div className="field">
           <label htmlFor="meet-date">Date</label>
           <input
@@ -93,7 +93,7 @@ function MeetForm({ user, meet, onSaved, onCancel }) {
 
       {error && <p className="error">{error}</p>}
 
-      <div className="meet-form-buttons">
+      <div className="button-row">
         {onCancel && (
           <button type="button" className="btn" onClick={onCancel} disabled={saving}>
             Cancel

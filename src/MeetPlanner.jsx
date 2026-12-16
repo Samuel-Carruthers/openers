@@ -43,7 +43,11 @@ function MeetPlanner({ user }) {
   }
 
   if (error) {
-    return <p className="error">{error}</p>
+    return (
+      <div className="card">
+        <p className="error">{error}</p>
+      </div>
+    )
   }
 
   return (

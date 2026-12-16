@@ -18,10 +18,10 @@ function SessionDetail({ user }) {
     async function loadSession() {
       try {
         const loaded = await getOwnSession(sessionId, user.uid)
-        if (loaded) {
-          setSession(loaded)
-        } else {
+        if (loaded === null) {
           setError('Could not find this session.')
+        } else {
+          setSession(loaded)
         }
       } catch (err) {
         console.error(err)
@@ -39,7 +39,7 @@ function SessionDetail({ user }) {
     setDeleting(true)
     try {
       await deleteDoc(doc(db, 'sessions', sessionId))
-      navigate('/')
+      navigate('/', { replace: true })
     } catch (err) {
       console.error(err)
       setError('Could not delete the session. Check your connection and try again.')
@@ -62,7 +62,7 @@ function SessionDetail({ user }) {
 
   return (
     <div className="narrow-page">
-      <div className="session-top">
+      <div className="page-top">
         <div>
           <h1>{format(parseISO(session.date), 'EEEE, MMMM d, yyyy')}</h1>
           <p className="muted session-bodyweight">

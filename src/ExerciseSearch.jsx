@@ -23,10 +23,10 @@ function ExerciseSearch({ onAdd, addedIds }) {
     setMessage('')
     try {
       setResults(await searchExercises(term))
-    } catch (e) {
-      console.error('Error searching exercises: ', e)
+    } catch (err) {
+      console.error(err)
       setResults([])
-      setError('Could not reach the exercise library. Try again.')
+      setError('Could not reach the exercise library. Check your connection and try again.')
     }
     setSearched(true)
     setLoading(false)
@@ -57,7 +57,10 @@ function ExerciseSearch({ onAdd, addedIds }) {
           placeholder="Row, curl, lunge…"
           autoComplete="off"
           value={term}
-          onChange={(e) => setTerm(e.target.value)}
+          onChange={(e) => {
+            setTerm(e.target.value)
+            setMessage('')
+          }}
           onKeyDown={handleKeyDown}
         />
         <button type="button" className="btn" onClick={runSearch} disabled={loading}>

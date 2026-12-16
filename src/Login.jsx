@@ -20,19 +20,18 @@ function Login() {
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     setError('')
     setLoading(true)
-    signInWithEmailAndPassword(auth, email, password)
-      .then(() => {
-        navigate('/')
-      })
-      .catch((err) => {
-        console.error('Error logging in:', err)
-        setError(getErrorMessage(err.code))
-        setLoading(false)
-      })
+    try {
+      await signInWithEmailAndPassword(auth, email, password)
+      navigate('/', { replace: true })
+    } catch (err) {
+      console.error(err)
+      setError(getErrorMessage(err.code))
+      setLoading(false)
+    }
   }
 
   return (

@@ -49,6 +49,34 @@ button {
   margin: 4px 0;
 }
 
+.page-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.page-top h1 {
+  margin: 0;
+}
+
+.field-row {
+  display: flex;
+  gap: 12px;
+}
+
+.field-row .field {
+  flex: 1;
+}
+
+.button-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .loading {
   padding: 32px;
   text-align: center;
@@ -162,4 +190,26 @@ td {
 th {
   border-top: none;
   border-bottom: 2px solid #ddd;
+}
+
+.set-e1rm {
+  width: 56px;
+  text-align: right;
+}
+
+.e1rm-heading {
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .stat-value {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .field-row {
+    flex-direction: column;
+    gap: 0;
+  }
 }

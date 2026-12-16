@@ -1,12 +1,3 @@
-.session-details {
-  display: flex;
-  gap: 12px;
-}
-
-.session-details .field {
-  flex: 1;
-}
-
 .quick-add-label {
   font-size: 14px;
   font-weight: 600;
@@ -41,7 +32,6 @@
 
 .set-number {
   width: 40px;
-  color: #6b6b6b;
 }
 
 .set-weight {
@@ -54,15 +44,6 @@
 
 .set-rpe {
   width: 22%;
-}
-
-.set-e1rm {
-  width: 56px;
-  text-align: right;
-}
-
-.e1rm-heading {
-  text-align: right;
 }
 
 .btn-remove-set {
@@ -88,9 +69,6 @@
 }
 
 .save-row {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
   margin-bottom: 32px;
 }
 
@@ -100,9 +78,17 @@
 }
 
 @media (max-width: 480px) {
-  .session-details {
-    flex-direction: column;
-    gap: 0;
+  .set-number {
+    width: 28px;
+  }
+
+  .sets-table select {
+    min-width: 60px;
+  }
+
+  .sets-table .set-e1rm,
+  .sets-table .e1rm-heading {
+    display: none;
   }
 
   .save-row .btn {
