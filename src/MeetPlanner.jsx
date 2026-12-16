@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react'
-import { doc, getDoc } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
 import { db } from './firebase.js'
 import MeetForm from './MeetForm.jsx'
 import MeetCountdown from './MeetCountdown.jsx'
+import AttemptPlan from './AttemptPlan.jsx'
+import PlateCalculator from './PlateCalculator.jsx'
 import './MeetPlanner.css'
 
 function MeetPlanner({ user }) {
   const [meet, setMeet] = useState(null)
+  const [sessions, setSessions] = useState([])
+  const [plateWeight, setPlateWeight] = useState('')
   const [editing, setEditing] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -18,9 +22,15 @@ function MeetPlanner({ user }) {
         if (meetDoc.exists()) {
           setMeet(meetDoc.data())
         }
+
+        const q = query(collection(db, 'sessions'), where('userId', '==', user.uid))
+        const snapshot = await getDocs(q)
+        const rows = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
+        rows.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
+        setSessions(rows)
       } catch (err) {
         console.error(err)
-        setError('Could not load your meet. Please refresh to try again.')
+        setError('Could not load your meet and training data. Please refresh to try again.')
       }
       setLoading(false)
     }
@@ -54,6 +64,9 @@ function MeetPlanner({ user }) {
       ) : (
         <MeetCountdown meet={meet} onEdit={() => setEditing(true)} />
       )}
+
+      <AttemptPlan sessions={sessions} onPickWeight={(weight) => setPlateWeight(String(weight))} />
+      <PlateCalculator weight={plateWeight} onWeightChange={setPlateWeight} />
     </div>
   )
 }

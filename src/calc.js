@@ -1,3 +1,5 @@
+import { format, parseISO, subDays } from 'date-fns'
+
 const LB_TO_KG = 0.45359237
 
 export const LIFTS = [
@@ -42,4 +44,47 @@ export function dotsScore(totalLb, bodyweightLb, sex) {
   const bw = Math.min(Math.max(lbToKg(bodyweightLb), k.min), k.max)
   const denominator = k.a * bw ** 4 + k.b * bw ** 3 + k.c * bw ** 2 + k.d * bw + k.e
   return (lbToKg(totalLb) * 500) / denominator
+}
+
+export function roundToNearest(weight, step) {
+  return Math.round(weight / step) * step
+}
+
+export function recentBestE1rm(sessions, lift) {
+  const rows = sessions
+    .map((session) => ({ date: session.date, e1rm: bestE1rmByLift(session)[lift] }))
+    .filter((row) => row.e1rm !== null)
+
+  if (rows.length === 0) {
+    return null
+  }
+
+  const latestDate = rows[rows.length - 1].date
+  const cutoff = format(subDays(parseISO(latestDate), 28), 'yyyy-MM-dd')
+  const recent = rows.filter((row) => row.date >= cutoff)
+  return {
+    e1rm: Math.max(...recent.map((row) => row.e1rm)),
+    date: latestDate,
+  }
+}
+
+const ATTEMPT_PERCENTS = [0.9, 0.95, 1]
+
+export function suggestAttempts(e1rm) {
+  return ATTEMPT_PERCENTS.map((percent) => roundToNearest(e1rm * percent, 5))
+}
+
+export const BAR_WEIGHT = 45
+const PLATES = [45, 35, 25, 10, 5, 2.5]
+
+export function platesPerSide(total) {
+  let perSide = (total - BAR_WEIGHT) / 2
+  const plates = []
+  PLATES.forEach((plate) => {
+    while (perSide >= plate) {
+      plates.push(plate)
+      perSide = perSide - plate
+    }
+  })
+  return { plates, leftover: perSide * 2 }
 }
