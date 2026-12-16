@@ -1,8 +1,24 @@
 import { initializeApp } from 'firebase/app'
-import { getFirestore } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, getFirestore, query, where } from 'firebase/firestore'
 import { getAuth } from 'firebase/auth'
 import firebaseConfig from './firebaseConfig.js'
 
 const app = initializeApp(firebaseConfig)
 export const db = getFirestore(app)
 export const auth = getAuth(app)
+
+export async function loadSessions(uid) {
+  const q = query(collection(db, 'sessions'), where('userId', '==', uid))
+  const snapshot = await getDocs(q)
+  const rows = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
+  rows.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
+  return rows
+}
+
+export async function getOwnSession(sessionId, uid) {
+  const sessionDoc = await getDoc(doc(db, 'sessions', sessionId))
+  if (sessionDoc.exists() && sessionDoc.data().userId === uid) {
+    return sessionDoc.data()
+  }
+  return null
+}

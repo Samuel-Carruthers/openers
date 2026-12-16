@@ -8,7 +8,7 @@ export const LIFTS = [
   { key: 'deadlift', name: 'Deadlift' },
 ]
 
-export function lbToKg(lb) {
+function lbToKg(lb) {
   return lb * LB_TO_KG
 }
 
@@ -18,6 +18,10 @@ export function estimateOneRepMax(weight, reps, rpe) {
     return weight
   }
   return weight * (1 + (reps + 10 - effort) / 30)
+}
+
+export function roundedE1rm(set) {
+  return Math.round(estimateOneRepMax(set.weight, set.reps, set.rpe))
 }
 
 export function bestE1rmByLift(session) {
@@ -63,14 +67,12 @@ export function dotsScore(totalLb, bodyweightLb, sex) {
   return (lbToKg(totalLb) * 500) / denominator
 }
 
-export function roundToNearest(weight, step) {
+function roundToNearest(weight, step) {
   return Math.round(weight / step) * step
 }
 
 export function recentBestE1rm(sessions, lift) {
-  const rows = sessions
-    .map((session) => ({ date: session.date, e1rm: bestE1rmByLift(session)[lift] }))
-    .filter((row) => row.e1rm !== null)
+  const rows = e1rmHistory(sessions, lift)
 
   if (rows.length === 0) {
     return null
@@ -92,7 +94,7 @@ export function suggestAttempts(e1rm) {
 }
 
 export const BAR_WEIGHT = 45
-const PLATES = [45, 35, 25, 10, 5, 2.5]
+export const PLATES = [45, 35, 25, 10, 5, 2.5]
 
 export function platesPerSide(total) {
   let perSide = (total - BAR_WEIGHT) / 2

@@ -13,7 +13,7 @@ import NotFound from './NotFound.jsx'
 
 function RequireUser({ user, children }) {
   if (user === null) {
-    return <Navigate to="/login" />
+    return <Navigate to="/login" replace />
   }
   return children
 }
@@ -59,8 +59,8 @@ function App() {
       <NavBar user={user} unsavedLog={unsavedLog} />
       <main className="page">
         <Routes>
-          <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
-          <Route path="/signup" element={user ? <Navigate to="/" /> : <Signup />} />
+          <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+          <Route path="/signup" element={user ? <Navigate to="/" replace /> : <Signup />} />
           <Route path="/" element={<RequireUser user={user}><Dashboard user={user} /></RequireUser>} />
           <Route path="/log" element={<RequireUser user={user}><LogSession key="new" user={user} onUnsavedChange={setUnsavedLog} /></RequireUser>} />
           <Route path="/sessions/:sessionId" element={<RequireUser user={user}><SessionDetail user={user} /></RequireUser>} />

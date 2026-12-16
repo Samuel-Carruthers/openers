@@ -18,7 +18,7 @@ function MeetCountdown({ meet, onEdit }) {
         <h2>{meet.name}</h2>
         <button type="button" className="btn" onClick={onEdit}>Edit meet</button>
       </div>
-      <p className="meet-countdown">{countdown}</p>
+      <p className="stat-value">{countdown}</p>
       <p className="muted meet-details">
         {format(parseISO(meet.date), 'EEEE, MMMM d, yyyy')} · {meet.weightClass}
       </p>

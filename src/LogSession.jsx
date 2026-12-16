@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { addDoc, collection, doc, getDoc, updateDoc } from 'firebase/firestore'
+import { addDoc, collection, doc, updateDoc } from 'firebase/firestore'
 import { format } from 'date-fns'
-import { db } from './firebase.js'
+import { db, getOwnSession } from './firebase.js'
 import { LIFTS } from './calc.js'
 import ExerciseCard from './ExerciseCard.jsx'
 import ExerciseSearch from './ExerciseSearch.jsx'
@@ -22,10 +22,9 @@ function LogSession({ user, onUnsavedChange }) {
   const [loading, setLoading] = useState(editing)
 
   const current = JSON.stringify({ date, bodyweight, exercises })
-  let hasUnsavedWork = !saving && (exercises.length > 0 || bodyweight !== '')
-  if (editing) {
-    hasUnsavedWork = !saving && original !== '' && current !== original
-  }
+  const hasUnsavedWork = !saving && (editing
+    ? original !== '' && current !== original
+    : exercises.length > 0 || bodyweight !== '')
 
   useEffect(() => {
     if (!editing) {
@@ -33,11 +32,10 @@ function LogSession({ user, onUnsavedChange }) {
     }
     async function loadSession() {
       try {
-        const sessionDoc = await getDoc(doc(db, 'sessions', sessionId))
-        if (!sessionDoc.exists() || sessionDoc.data().userId !== user.uid) {
+        const session = await getOwnSession(sessionId, user.uid)
+        if (session === null) {
           setError('Could not find this session.')
         } else {
-          const session = sessionDoc.data()
           const loadedBodyweight = session.bodyweight === null ? '' : String(session.bodyweight)
           const loadedExercises = session.exercises.map((exercise) => ({
             key: crypto.randomUUID(),
@@ -184,7 +182,7 @@ function LogSession({ user, onUnsavedChange }) {
   const addedWgerIds = exercises.map((exercise) => exercise.wgerId)
 
   return (
-    <form className="log-session" onSubmit={handleSubmit} noValidate>
+    <form className="narrow-page" onSubmit={handleSubmit} noValidate>
       <h1>{editing ? 'Edit session' : 'Log session'}</h1>
 
       <div className="card">

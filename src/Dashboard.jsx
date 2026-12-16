@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { collection, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore'
+import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { differenceInDays, parseISO } from 'date-fns'
-import { db } from './firebase.js'
+import { db, loadSessions } from './firebase.js'
 import { LIFTS, dotsScore, e1rmHistory } from './calc.js'
 import StatCard from './StatCard.jsx'
 import ProgressChart from './ProgressChart.jsx'
@@ -26,13 +26,13 @@ function liftStat(sessions, lift) {
   const change = latest.e1rm - earlier.e1rm
   const weeks = Math.round(daysBefore(earlier) / 7)
   const sub = (change > 0 ? '+' : '') + change + ' lb in ' + weeks + ' wks'
+  let tone = null
   if (change > 0) {
-    return { current: latest.e1rm, sub, tone: 'up' }
+    tone = 'up'
+  } else if (change < 0) {
+    tone = 'down'
   }
-  if (change < 0) {
-    return { current: latest.e1rm, sub, tone: 'down' }
-  }
-  return { current: latest.e1rm, sub, tone: null }
+  return { current: latest.e1rm, sub, tone }
 }
 
 function Dashboard({ user }) {
@@ -45,11 +45,7 @@ function Dashboard({ user }) {
   useEffect(() => {
     async function loadData() {
       try {
-        const q = query(collection(db, 'sessions'), where('userId', '==', user.uid))
-        const snapshot = await getDocs(q)
-        const rows = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
-        rows.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
-        setSessions(rows)
+        setSessions(await loadSessions(user.uid))
 
         const profile = await getDoc(doc(db, 'profiles', user.uid))
         if (profile.exists()) {

@@ -1,4 +1,4 @@
-import { BAR_WEIGHT, platesPerSide } from './calc.js'
+import { BAR_WEIGHT, PLATES, platesPerSide } from './calc.js'
 
 function PlateCalculator({ weight, onWeightChange }) {
   const total = Number(weight)
@@ -30,7 +30,7 @@ function PlateCalculator({ weight, onWeightChange }) {
           value={weight}
           onChange={(e) => onWeightChange(e.target.value)}
         />
-        <p className="field-hint muted">Uses a {BAR_WEIGHT} lb bar and 45, 35, 25, 10, 5, and 2.5 lb plates.</p>
+        <p className="field-hint muted">Uses a {BAR_WEIGHT} lb bar and {PLATES.join(', ')} lb plates.</p>
       </div>
 
       {message && <p className="muted">{message}</p>}

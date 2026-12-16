@@ -1,13 +1,12 @@
 import SetField from './SetField.jsx'
-import { estimateOneRepMax } from './calc.js'
+import { roundedE1rm } from './calc.js'
 import { isBlankSet, isCompleteSet, parseSet } from './sets.js'
 
 function setE1rm(set) {
   if (!isCompleteSet(set)) {
     return null
   }
-  const { weight, reps, rpe } = parseSet(set)
-  return Math.round(estimateOneRepMax(weight, reps, rpe))
+  return roundedE1rm(parseSet(set))
 }
 
 function ExerciseCard({ exercise, onSetChange, onAddSet, onRemoveSet, onRemove }) {

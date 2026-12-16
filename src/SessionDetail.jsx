@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { deleteDoc, doc, getDoc } from 'firebase/firestore'
+import { deleteDoc, doc } from 'firebase/firestore'
 import { format, parseISO } from 'date-fns'
-import { db } from './firebase.js'
-import { estimateOneRepMax } from './calc.js'
+import { db, getOwnSession } from './firebase.js'
+import { roundedE1rm } from './calc.js'
 import './SessionDetail.css'
 
 function SessionDetail({ user }) {
@@ -17,9 +17,9 @@ function SessionDetail({ user }) {
   useEffect(() => {
     async function loadSession() {
       try {
-        const sessionDoc = await getDoc(doc(db, 'sessions', sessionId))
-        if (sessionDoc.exists() && sessionDoc.data().userId === user.uid) {
-          setSession(sessionDoc.data())
+        const loaded = await getOwnSession(sessionId, user.uid)
+        if (loaded) {
+          setSession(loaded)
         } else {
           setError('Could not find this session.')
         }
@@ -61,7 +61,7 @@ function SessionDetail({ user }) {
   }
 
   return (
-    <div className="session-detail">
+    <div className="narrow-page">
       <div className="session-top">
         <div>
           <h1>{format(parseISO(session.date), 'EEEE, MMMM d, yyyy')}</h1>
@@ -102,7 +102,7 @@ function SessionDetail({ user }) {
                   <td>{set.reps}</td>
                   <td>{set.rpe === null ? '--' : set.rpe}</td>
                   <td className="muted set-e1rm">
-                    {exercise.lift ? Math.round(estimateOneRepMax(set.weight, set.reps, set.rpe)) : ''}
+                    {exercise.lift ? roundedE1rm(set) : ''}
                   </td>
                 </tr>
               ))}

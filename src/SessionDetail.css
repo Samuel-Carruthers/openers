@@ -1,8 +1,3 @@
-.session-detail {
-  max-width: 720px;
-  margin: 0 auto;
-}
-
 .session-top {
   display: flex;
   flex-wrap: wrap;
@@ -24,9 +19,4 @@
 .session-actions {
   display: flex;
   gap: 8px;
-}
-
-.session-detail .e1rm-heading,
-.session-detail .set-e1rm {
-  text-align: right;
 }

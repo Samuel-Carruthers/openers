@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
-import { db } from './firebase.js'
+import { doc, getDoc } from 'firebase/firestore'
+import { db, loadSessions } from './firebase.js'
 import MeetForm from './MeetForm.jsx'
 import MeetCountdown from './MeetCountdown.jsx'
 import AttemptPlan from './AttemptPlan.jsx'
@@ -23,11 +23,7 @@ function MeetPlanner({ user }) {
           setMeet(meetDoc.data())
         }
 
-        const q = query(collection(db, 'sessions'), where('userId', '==', user.uid))
-        const snapshot = await getDocs(q)
-        const rows = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
-        rows.sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
-        setSessions(rows)
+        setSessions(await loadSessions(user.uid))
       } catch (err) {
         console.error(err)
         setError('Could not load your meet and training data. Please refresh to try again.')
@@ -51,7 +47,7 @@ function MeetPlanner({ user }) {
   }
 
   return (
-    <div className="meet-planner">
+    <div className="narrow-page">
       <h1>Meet planner</h1>
 
       {meet === null || editing ? (

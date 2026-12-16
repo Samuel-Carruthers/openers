@@ -81,45 +81,43 @@ function ProgressChart({ sessions }) {
       {points.length === 0 ? (
         <p className="muted chart-empty">No main lifts logged yet.</p>
       ) : (
-        <div className="chart-wrap">
-          <ResponsiveContainer width="100%" height={280}>
-            <LineChart data={points} margin={{ top: 8, right: 16, bottom: 0, left: 8 }}>
-              <CartesianGrid stroke="#eee" />
-              <XAxis
-                dataKey="date"
-                tickFormatter={(d) => format(parseISO(d), dateFormat)}
-                tick={{ fontSize: 12 }}
-                minTickGap={16}
-                padding={{ left: 12, right: 12 }}
+        <ResponsiveContainer width="100%" height={280}>
+          <LineChart data={points} margin={{ top: 8, right: 16, bottom: 0, left: 8 }}>
+            <CartesianGrid stroke="#eee" />
+            <XAxis
+              dataKey="date"
+              tickFormatter={(d) => format(parseISO(d), dateFormat)}
+              tick={{ fontSize: 12 }}
+              minTickGap={16}
+              padding={{ left: 12, right: 12 }}
+            />
+            <YAxis
+              domain={[ticks[0], ticks[ticks.length - 1]]}
+              ticks={ticks}
+              tick={{ fontSize: 12 }}
+              width={56}
+              label={{ value: 'lb', angle: -90, position: 'insideLeft', fontSize: 12 }}
+            />
+            <Tooltip
+              labelFormatter={(d) => format(parseISO(d), 'EEE, MMM d')}
+              formatter={(value) => value + ' lb'}
+            />
+            {linesInDrawOrder.map((line) => (
+              <Line
+                key={line.key}
+                type="monotone"
+                dataKey={line.key}
+                name={line.name}
+                stroke={line.key === focus ? FOCUS_COLOR : MUTED_COLOR}
+                strokeWidth={line.key === focus ? 2.5 : 1.5}
+                strokeDasharray={line.dash}
+                dot={line.key === focus ? { r: 3, strokeDasharray: '' } : false}
+                activeDot={{ r: 4 }}
+                connectNulls
               />
-              <YAxis
-                domain={[ticks[0], ticks[ticks.length - 1]]}
-                ticks={ticks}
-                tick={{ fontSize: 12 }}
-                width={56}
-                label={{ value: 'lb', angle: -90, position: 'insideLeft', fontSize: 12 }}
-              />
-              <Tooltip
-                labelFormatter={(d) => format(parseISO(d), 'EEE, MMM d')}
-                formatter={(value) => value + ' lb'}
-              />
-              {linesInDrawOrder.map((line) => (
-                <Line
-                  key={line.key}
-                  type="monotone"
-                  dataKey={line.key}
-                  name={line.name}
-                  stroke={line.key === focus ? FOCUS_COLOR : MUTED_COLOR}
-                  strokeWidth={line.key === focus ? 2.5 : 1.5}
-                  strokeDasharray={line.dash}
-                  dot={line.key === focus ? { r: 3, strokeDasharray: '' } : false}
-                  activeDot={{ r: 4 }}
-                  connectNulls
-                />
-              ))}
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+            ))}
+          </LineChart>
+        </ResponsiveContainer>
       )}
     </section>
   )
