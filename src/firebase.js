@@ -15,8 +15,6 @@ export async function loadSessions(uid) {
   return rows
 }
 
-// The security rules deny reads of sessions that are missing or belong to
-// someone else, so a permission error here means "not found".
 export async function getOwnSession(sessionId, uid) {
   try {
     const sessionDoc = await getDoc(doc(db, 'sessions', sessionId))

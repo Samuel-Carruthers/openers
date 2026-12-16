@@ -37,7 +37,7 @@ function AttemptPlan({ sessions, onPickWeight }) {
             <tr key={row.key}>
               <td>
                 {row.name}
-                {row.recent && differenceInCalendarDays(new Date(), parseISO(row.recent.date)) > STALE_DAYS && (
+                {row.recent !== null && differenceInCalendarDays(new Date(), parseISO(row.recent.date)) > STALE_DAYS && (
                   <span className="attempt-stale">Last logged {format(parseISO(row.recent.date), 'MMM d')}</span>
                 )}
               </td>

@@ -92,7 +92,7 @@ function Dashboard({ user }) {
   const dots = total && bodyweight ? dotsScore(total, bodyweight, sex) : null
 
   return (
-    <div className="dashboard">
+    <div>
       <div className="page-top">
         <h1>Dashboard</h1>
         <div className="dots-category">

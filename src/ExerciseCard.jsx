@@ -20,7 +20,7 @@ function ExerciseCard({ exercise, onSetChange, onAddSet, onRemoveSet, onRemove }
   }
 
   return (
-    <section className="card exercise-card">
+    <section className="card">
       <div className="card-header">
         <h2>{exercise.name}</h2>
         <button type="button" className="btn btn-danger" onClick={handleRemove}>

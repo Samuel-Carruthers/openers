@@ -21,10 +21,13 @@ function LogSession({ user, onUnsavedChange }) {
   const editing = sessionId !== undefined
   const [loading, setLoading] = useState(editing)
 
-  const current = JSON.stringify({ date, bodyweight, exercises })
-  const hasUnsavedWork = !saving && (editing
-    ? original !== '' && current !== original
-    : exercises.length > 0 || bodyweight !== '')
+  let hasUnsavedWork = exercises.length > 0 || bodyweight !== ''
+  if (editing) {
+    hasUnsavedWork = original !== '' && JSON.stringify({ date, bodyweight, exercises }) !== original
+  }
+  if (saving) {
+    hasUnsavedWork = false
+  }
 
   useEffect(() => {
     if (!editing) {
@@ -194,6 +197,13 @@ function LogSession({ user, onUnsavedChange }) {
     )
   }
 
+  let saveLabel = 'Save session'
+  if (saving) {
+    saveLabel = 'Saving…'
+  } else if (editing) {
+    saveLabel = 'Save changes'
+  }
+
   const addedLifts = exercises.map((exercise) => exercise.lift)
   const addedWgerIds = exercises.map((exercise) => exercise.wgerId)
 
@@ -277,7 +287,7 @@ function LogSession({ user, onUnsavedChange }) {
           </button>
         )}
         <button type="submit" className="btn btn-primary" disabled={saving}>
-          {saving ? 'Saving…' : editing ? 'Save changes' : 'Save session'}
+          {saveLabel}
         </button>
       </div>
     </form>

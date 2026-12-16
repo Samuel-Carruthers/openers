@@ -2,7 +2,6 @@ import { differenceInCalendarDays, parseISO } from 'date-fns'
 
 const LB_TO_KG = 0.45359237
 
-// Days of training that count as "recent", and when a lift's data counts as old
 export const RECENT_DAYS = 28
 export const STALE_DAYS = 56
 
@@ -17,7 +16,7 @@ function lbToKg(lb) {
 }
 
 function estimateOneRepMax(weight, reps, rpe) {
-  const effort = rpe ?? 10
+  const effort = rpe === null ? 10 : rpe
   if (reps === 1 && effort === 10) {
     return weight
   }
@@ -36,7 +35,7 @@ function bestE1rmByLift(session) {
     }
     exercise.sets.forEach((set) => {
       const e1rm = estimateOneRepMax(set.weight, set.reps, set.rpe)
-      best[exercise.lift] = Math.max(best[exercise.lift] ?? 0, e1rm)
+      best[exercise.lift] = Math.max(best[exercise.lift] || 0, e1rm)
     })
   })
   return best

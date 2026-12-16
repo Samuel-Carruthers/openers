@@ -13,7 +13,6 @@ import { LIFTS, e1rmHistory } from './calc.js'
 
 const LINES = LIFTS.map((lift) => ({ ...lift, dash: lift.key === 'deadlift' ? '6 3' : '' }))
 
-// These match .lift-option-active and .lift-swatch in Dashboard.css
 const FOCUS_COLOR = '#337ab7'
 const MUTED_COLOR = '#b3b3b3'
 
