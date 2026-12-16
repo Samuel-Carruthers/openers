@@ -11,6 +11,9 @@ function ExerciseSearch({ onAdd, addedIds }) {
   const [message, setMessage] = useState('')
 
   async function runSearch() {
+    if (loading) {
+      return
+    }
     if (term.trim().length < 2) {
       setError('Type at least 2 letters to search.')
       return

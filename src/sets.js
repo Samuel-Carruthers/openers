@@ -3,11 +3,11 @@ export function newSet(weight = '', reps = '', rpe = '') {
 }
 
 export function isBlankSet(set) {
-  return set.weight === '' && set.reps === ''
+  return set.weight === '' && set.reps === '' && set.rpe === ''
 }
 
 export function isCompleteSet(set) {
-  return set.weight > 0 && set.reps >= 1
+  return set.weight > 0 && Number.isInteger(Number(set.reps)) && set.reps >= 1
 }
 
 export function parseSet(set) {

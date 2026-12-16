@@ -43,9 +43,10 @@ function App() {
   const [unsavedLog, setUnsavedLog] = useState(false)
 
   useEffect(() => {
-    onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser)
     })
+    return unsubscribe
   }, [])
 
   if (user === undefined) {
@@ -55,7 +56,7 @@ function App() {
   return (
     <Router>
       <PageTitle />
-      <NavBar user={user} unsavedLog={unsavedLog} setUnsavedLog={setUnsavedLog} />
+      <NavBar user={user} unsavedLog={unsavedLog} />
       <main className="page">
         <Routes>
           <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />

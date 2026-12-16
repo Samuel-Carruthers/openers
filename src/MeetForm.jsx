@@ -17,7 +17,7 @@ function MeetForm({ user, meet, onSaved, onCancel }) {
     if (!date) {
       return 'Pick the date of your meet.'
     }
-    if (date < format(new Date(), 'yyyy-MM-dd')) {
+    if (date < format(new Date(), 'yyyy-MM-dd') && !(meet && date === meet.date)) {
       return 'The meet date cannot be in the past.'
     }
     if (weightClass.trim() === '') {

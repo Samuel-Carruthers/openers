@@ -11,7 +11,7 @@ function setE1rm(set) {
 }
 
 function ExerciseCard({ exercise, onSetChange, onAddSet, onRemoveSet, onRemove }) {
-  const e1rms = exercise.sets.map(setE1rm)
+  const e1rms = exercise.sets.map((set) => (exercise.lift ? setE1rm(set) : null))
   const completed = e1rms.filter((e1rm) => e1rm !== null)
 
   function handleRemove() {

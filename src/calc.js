@@ -34,6 +34,23 @@ export function bestE1rmByLift(session) {
   return best
 }
 
+export function e1rmHistory(sessions, lift) {
+  const history = []
+  sessions.forEach((session) => {
+    const e1rm = bestE1rmByLift(session)[lift]
+    if (e1rm === null) {
+      return
+    }
+    const last = history[history.length - 1]
+    if (last && last.date === session.date) {
+      last.e1rm = Math.max(last.e1rm, e1rm)
+    } else {
+      history.push({ date: session.date, e1rm })
+    }
+  })
+  return history
+}
+
 const DOTS = {
   male: { a: -0.0000010930, b: 0.0007391293, c: -0.1918759221, d: 24.0900756, e: -307.75076, min: 40, max: 210 },
   female: { a: -0.0000010706, b: 0.0005158568, c: -0.1126655495, d: 13.6175032, e: -57.96288, min: 40, max: 150 },

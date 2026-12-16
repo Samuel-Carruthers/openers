@@ -3,18 +3,14 @@ import { signOut } from 'firebase/auth'
 import { auth } from './firebase.js'
 import './NavBar.css'
 
-function NavBar({ user, unsavedLog, setUnsavedLog }) {
+function NavBar({ user, unsavedLog }) {
   const navigate = useNavigate()
 
   function okToLeave() {
     if (!unsavedLog) {
       return true
     }
-    if (window.confirm('Leave this page? The session you are logging has not been saved.')) {
-      setUnsavedLog(false)
-      return true
-    }
-    return false
+    return window.confirm('Leave this page? The session you are logging has not been saved.')
   }
 
   function handleLinkClick(e) {

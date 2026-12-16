@@ -64,7 +64,15 @@ function LogSession({ user, onUnsavedChange }) {
 
   useEffect(() => {
     onUnsavedChange(hasUnsavedWork)
+    return () => onUnsavedChange(false)
   }, [hasUnsavedWork, onUnsavedChange])
+
+  function handleCancel() {
+    if (hasUnsavedWork && !window.confirm('Discard your changes to this session?')) {
+      return
+    }
+    navigate('/sessions/' + sessionId)
+  }
 
   function addExercise(name, lift, wgerId) {
     const exercise = { key: crypto.randomUUID(), name, lift, wgerId, sets: [newSet()] }
@@ -114,7 +122,7 @@ function LogSession({ user, onUnsavedChange }) {
     for (const exercise of exercises) {
       const badIndex = exercise.sets.findIndex((set) => !isBlankSet(set) && !isCompleteSet(set))
       if (badIndex !== -1) {
-        return `${exercise.name} set ${badIndex + 1} needs a weight above 0 and at least 1 rep.`
+        return `${exercise.name} set ${badIndex + 1} needs a weight above 0 and a whole number of reps.`
       }
       if (exercise.sets.every(isBlankSet)) {
         return `${exercise.name} has no completed sets. Enter weight and reps, or remove the exercise.`
@@ -249,6 +257,11 @@ function LogSession({ user, onUnsavedChange }) {
       {error && <p className="error">{error}</p>}
 
       <div className="save-row">
+        {editing && (
+          <button type="button" className="btn" onClick={handleCancel} disabled={saving}>
+            Cancel
+          </button>
+        )}
         <button type="submit" className="btn btn-primary" disabled={saving}>
           {saving ? 'Saving…' : editing ? 'Save changes' : 'Save session'}
         </button>

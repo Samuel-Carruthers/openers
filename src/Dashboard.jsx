@@ -2,17 +2,14 @@ import { useEffect, useState } from 'react'
 import { collection, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore'
 import { differenceInDays, parseISO } from 'date-fns'
 import { db } from './firebase.js'
-import { LIFTS, bestE1rmByLift, dotsScore } from './calc.js'
+import { LIFTS, dotsScore, e1rmHistory } from './calc.js'
 import StatCard from './StatCard.jsx'
 import ProgressChart from './ProgressChart.jsx'
 import RecentSessions from './RecentSessions.jsx'
 import './Dashboard.css'
 
 function liftStat(sessions, lift) {
-  const rows = sessions
-    .map((session) => ({ date: session.date, e1rm: bestE1rmByLift(session)[lift] }))
-    .filter((row) => row.e1rm !== null)
-    .map((row) => ({ date: row.date, e1rm: Math.round(row.e1rm) }))
+  const rows = e1rmHistory(sessions, lift).map((row) => ({ date: row.date, e1rm: Math.round(row.e1rm) }))
 
   if (rows.length === 0) {
     return { current: null, sub: 'No data yet', tone: null }
