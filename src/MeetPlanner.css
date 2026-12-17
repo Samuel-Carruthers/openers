@@ -8,8 +8,8 @@
   margin: 0 0 8px;
 }
 
-.attempt-table td {
-  vertical-align: middle;
+.attempt-e1rm {
+  white-space: nowrap;
 }
 
 .attempt-stale {
@@ -22,7 +22,6 @@
   font-weight: 600;
   color: #337ab7;
   padding: 4px 8px;
-  white-space: nowrap;
 }
 
 .attempt-weight:hover {
@@ -35,14 +34,8 @@
   margin: 10px 0 0;
 }
 
-.plate-input {
+.plate-input input {
   max-width: 240px;
-}
-
-.plate-heading {
-  font-size: 14px;
-  font-weight: 600;
-  margin: 0 0 8px;
 }
 
 .plate-list {

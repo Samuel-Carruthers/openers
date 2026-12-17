@@ -7,7 +7,7 @@ function PlateCalculator({ weight, onWeightChange }) {
 
   if (weight === '') {
     message = 'Enter a weight to see the plates.'
-  } else if (!(total >= BAR_WEIGHT)) {
+  } else if (total < BAR_WEIGHT) {
     message = 'The weight must be at least ' + BAR_WEIGHT + ' lb, the weight of the bar.'
   } else {
     result = platesPerSide(total)
@@ -37,7 +37,7 @@ function PlateCalculator({ weight, onWeightChange }) {
 
       {result && (
         <div>
-          <p className="plate-heading">Each side of the bar:</p>
+          <p className="small-heading">Each side of the bar:</p>
           {result.plates.length === 0 ? (
             <p className="muted">No plates, just the bar.</p>
           ) : (

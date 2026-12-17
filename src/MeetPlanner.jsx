@@ -16,7 +16,7 @@ function MeetPlanner({ user }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    async function loadMeet() {
+    async function loadData() {
       try {
         const meetDoc = await getDoc(doc(db, 'meets', user.uid))
         if (meetDoc.exists()) {
@@ -30,7 +30,7 @@ function MeetPlanner({ user }) {
       }
       setLoading(false)
     }
-    loadMeet()
+    loadData()
   }, [user])
 
   function handleSaved(newMeet) {
@@ -44,7 +44,7 @@ function MeetPlanner({ user }) {
 
   if (error) {
     return (
-      <div className="card">
+      <div className="card narrow-page">
         <p className="error">{error}</p>
       </div>
     )

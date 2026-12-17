@@ -5,9 +5,13 @@ import { auth } from './firebase.js'
 import './Auth.css'
 
 function getErrorMessage(code) {
+  if (code === 'auth/invalid-email') {
+    return 'Enter a valid email address.'
+  }
   if (code === 'auth/email-already-in-use') {
     return 'An account with that email already exists. Try logging in instead.'
-  } else if (code === 'auth/weak-password') {
+  }
+  if (code === 'auth/weak-password') {
     return 'Password must be at least 6 characters.'
   }
   return 'Something went wrong (' + code + '). Please try again.'
@@ -18,26 +22,38 @@ function Signup() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const navigate = useNavigate()
+
+  function findError() {
+    if (email.trim() === '') {
+      return 'Enter your email.'
+    }
+    if (password === '') {
+      return 'Enter a password.'
+    }
+    if (password !== confirmPassword) {
+      return 'Passwords do not match.'
+    }
+    return ''
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
-    setError('')
-
-    if (password !== confirmPassword) {
-      setError('Passwords do not match.')
+    const message = findError()
+    setError(message)
+    if (message) {
       return
     }
 
-    setLoading(true)
+    setSubmitting(true)
     try {
       await createUserWithEmailAndPassword(auth, email, password)
       navigate('/', { replace: true })
     } catch (err) {
       console.error(err)
       setError(getErrorMessage(err.code))
-      setLoading(false)
+      setSubmitting(false)
     }
   }
 
@@ -48,7 +64,7 @@ function Signup() {
       </div>
       <div className="auth-body">
         <p className="auth-tagline muted">Track your squat, bench, and deadlift and plan your meet attempts.</p>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <div className="field">
             <label htmlFor="signup-email">Email</label>
             <input
@@ -57,7 +73,6 @@ function Signup() {
               type="email"
               autoComplete="email"
               spellCheck={false}
-              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -68,7 +83,6 @@ function Signup() {
               id="signup-password"
               name="password"
               type="password"
-              required
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -81,15 +95,14 @@ function Signup() {
               id="signup-confirm"
               name="confirm-password"
               type="password"
-              required
               autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
             />
           </div>
           {error && <p className="error">{error}</p>}
-          <button type="submit" className="btn btn-primary auth-submit" disabled={loading}>
-            {loading ? 'Creating account…' : 'Sign up'}
+          <button type="submit" className="btn btn-primary auth-submit" disabled={submitting}>
+            {submitting ? 'Creating account…' : 'Sign up'}
           </button>
         </form>
         <p className="auth-switch">

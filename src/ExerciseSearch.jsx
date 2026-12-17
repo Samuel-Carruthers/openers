@@ -6,19 +6,22 @@ function ExerciseSearch({ onAdd, addedIds }) {
   const [term, setTerm] = useState('')
   const [results, setResults] = useState([])
   const [searched, setSearched] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [searching, setSearching] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  async function runSearch() {
-    if (loading) {
+  async function handleSearch() {
+    if (searching) {
       return
     }
     if (term.trim().length < 2) {
       setError('Type at least 2 letters to search.')
+      setMessage('')
+      setResults([])
+      setSearched(false)
       return
     }
-    setLoading(true)
+    setSearching(true)
     setError('')
     setMessage('')
     try {
@@ -29,13 +32,18 @@ function ExerciseSearch({ onAdd, addedIds }) {
       setError('Could not reach the exercise library. Check your connection and try again.')
     }
     setSearched(true)
-    setLoading(false)
+    setSearching(false)
+  }
+
+  function handleTermChange(e) {
+    setTerm(e.target.value)
+    setMessage('')
   }
 
   function handleKeyDown(e) {
     if (e.key === 'Enter') {
       e.preventDefault()
-      runSearch()
+      handleSearch()
     }
   }
 
@@ -57,21 +65,18 @@ function ExerciseSearch({ onAdd, addedIds }) {
           placeholder="Row, curl, lunge…"
           autoComplete="off"
           value={term}
-          onChange={(e) => {
-            setTerm(e.target.value)
-            setMessage('')
-          }}
+          onChange={handleTermChange}
           onKeyDown={handleKeyDown}
         />
-        <button type="button" className="btn" onClick={runSearch} disabled={loading}>
-          {loading ? 'Searching…' : 'Search'}
+        <button type="button" className="btn" onClick={handleSearch} disabled={searching}>
+          {searching ? 'Searching…' : 'Search'}
         </button>
       </div>
 
-      <p className="search-status muted">{message}</p>
+      {message && <p className="search-status muted">{message}</p>}
 
       {error && <p className="error">{error}</p>}
-      {searched && !error && results.length === 0 && <p className="muted">No exercises found.</p>}
+      {searched && !error && results.length === 0 && <p className="search-status muted">No exercises found.</p>}
 
       {results.length > 0 && (
         <ul className="search-results">

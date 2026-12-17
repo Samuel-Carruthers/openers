@@ -8,14 +8,13 @@
 }
 
 .stat-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 12px;
   margin-bottom: 16px;
 }
 
 .stat-card {
-  flex: 1 1 200px;
   margin-bottom: 0;
 }
 
@@ -42,11 +41,6 @@
 .stat-down {
   color: #a94442;
   font-weight: 600;
-}
-
-.chart-empty {
-  text-align: center;
-  padding: 24px 0;
 }
 
 .lift-toggle {
@@ -84,7 +78,8 @@
 }
 
 .lift-option-active .lift-swatch {
-  border-top: 3px solid #337ab7;
+  border-top-width: 3px;
+  border-top-color: #337ab7;
 }
 
 .recent-count {
@@ -124,18 +119,9 @@
   margin-top: 8px;
 }
 
-.recent-empty {
-  text-align: center;
-  padding: 16px 0;
-}
-
-.recent-empty p {
-  margin-top: 0;
-}
-
 @media (max-width: 560px) {
-  .stat-card {
-    flex: 1 1 140px;
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .recent-date {

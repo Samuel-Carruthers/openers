@@ -77,7 +77,7 @@ function ProgressChart({ sessions }) {
       </div>
 
       {points.length === 0 ? (
-        <p className="muted chart-empty">No main lifts logged yet.</p>
+        <p className="muted empty-state">No main lifts logged yet.</p>
       ) : (
         <ResponsiveContainer width="100%" height={280}>
           <LineChart data={points} margin={{ top: 8, right: 16, bottom: 0, left: 8 }}>

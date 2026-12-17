@@ -1,10 +1,11 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { signOut } from 'firebase/auth'
 import { auth } from './firebase.js'
 import './NavBar.css'
 
 function NavBar({ user, unsavedLog }) {
   const navigate = useNavigate()
+  const location = useLocation()
 
   function okToLeave() {
     if (!unsavedLog) {
@@ -14,7 +15,8 @@ function NavBar({ user, unsavedLog }) {
   }
 
   function handleLinkClick(e) {
-    if (!okToLeave()) {
+    const samePage = e.currentTarget.getAttribute('href') === location.pathname
+    if (!samePage && !okToLeave()) {
       e.preventDefault()
     }
   }

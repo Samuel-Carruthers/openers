@@ -112,9 +112,10 @@ button {
   background-color: #fff;
   color: #333;
   text-decoration: none;
+  white-space: nowrap;
 }
 
-.btn:hover {
+.btn:hover:not(:disabled) {
   background-color: #f0f0f0;
 }
 
@@ -124,7 +125,7 @@ button {
   color: #fff;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background-color: #2e6da4;
 }
 
@@ -157,6 +158,22 @@ select {
 
 .field {
   margin-bottom: 12px;
+}
+
+.small-heading {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 16px 0;
+  margin: 0;
+}
+
+.empty-state p {
+  margin-top: 0;
 }
 
 .field-hint {

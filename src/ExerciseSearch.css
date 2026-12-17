@@ -8,7 +8,6 @@
 }
 
 .search-status {
-  min-height: 20px;
   font-size: 14px;
   margin: 6px 0;
 }
@@ -43,7 +42,7 @@
   padding: 8px 12px;
 }
 
-.search-result:hover {
+.search-result:hover:not(:disabled) {
   background-color: #f0f6fb;
 }
 

@@ -2,6 +2,10 @@ export function newSet(weight = '', reps = '', rpe = '') {
   return { key: crypto.randomUUID(), weight, reps, rpe }
 }
 
+export function newExercise(name, lift, wgerId, sets) {
+  return { key: crypto.randomUUID(), name, lift, wgerId, sets }
+}
+
 export function isBlankSet(set) {
   return set.weight === '' && set.reps === '' && set.rpe === ''
 }

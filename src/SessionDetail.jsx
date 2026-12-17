@@ -53,7 +53,7 @@ function SessionDetail({ user }) {
 
   if (session === null) {
     return (
-      <div className="card">
+      <div className="card narrow-page">
         <p className="error">{error}</p>
         <Link to="/">Go to dashboard</Link>
       </div>
@@ -91,7 +91,7 @@ function SessionDetail({ user }) {
                 <th>Weight (lb)</th>
                 <th>Reps</th>
                 <th>RPE</th>
-                <th className="e1rm-heading">e1RM</th>
+                <th className="e1rm-heading">{exercise.lift && 'e1RM'}</th>
               </tr>
             </thead>
             <tbody>

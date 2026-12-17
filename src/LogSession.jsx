@@ -6,7 +6,7 @@ import { db, getOwnSession } from './firebase.js'
 import { LIFTS } from './calc.js'
 import ExerciseCard from './ExerciseCard.jsx'
 import ExerciseSearch from './ExerciseSearch.jsx'
-import { isBlankSet, isCompleteSet, newSet, parseSet } from './sets.js'
+import { isBlankSet, isCompleteSet, newExercise, newSet, parseSet } from './sets.js'
 import './LogSession.css'
 
 function LogSession({ user, onUnsavedChange }) {
@@ -40,15 +40,14 @@ function LogSession({ user, onUnsavedChange }) {
           setError('Could not find this session.')
         } else {
           const loadedBodyweight = session.bodyweight === null ? '' : String(session.bodyweight)
-          const loadedExercises = session.exercises.map((exercise) => ({
-            key: crypto.randomUUID(),
-            name: exercise.name,
-            lift: exercise.lift,
-            wgerId: exercise.wgerId,
-            sets: exercise.sets.map((set) => (
+          const loadedExercises = session.exercises.map((exercise) => newExercise(
+            exercise.name,
+            exercise.lift,
+            exercise.wgerId,
+            exercise.sets.map((set) => (
               newSet(String(set.weight), String(set.reps), set.rpe === null ? '' : String(set.rpe))
             )),
-          }))
+          ))
           setDate(session.date)
           setBodyweight(loadedBodyweight)
           setExercises(loadedExercises)
@@ -87,23 +86,17 @@ function LogSession({ user, onUnsavedChange }) {
   }
 
   function addExercise(name, lift, wgerId) {
-    const exercise = { key: crypto.randomUUID(), name, lift, wgerId, sets: [newSet()] }
-    setExercises(exercises.concat(exercise))
-    setError('')
+    setExercises(exercises.concat(newExercise(name, lift, wgerId, [newSet()])))
   }
 
   function removeExercise(exerciseKey) {
     setExercises(exercises.filter((exercise) => exercise.key !== exerciseKey))
   }
 
-  function updateExercise(exerciseKey, makeChange) {
-    setExercises(exercises.map((exercise) => (
-      exercise.key === exerciseKey ? makeChange(exercise) : exercise
-    )))
-  }
-
   function updateSets(exerciseKey, makeChange) {
-    updateExercise(exerciseKey, (exercise) => ({ ...exercise, sets: makeChange(exercise.sets) }))
+    setExercises(exercises.map((exercise) => (
+      exercise.key === exerciseKey ? { ...exercise, sets: makeChange(exercise.sets) } : exercise
+    )))
   }
 
   function changeSet(exerciseKey, setKey, field, value) {
@@ -125,7 +118,7 @@ function LogSession({ user, onUnsavedChange }) {
     if (!date) {
       return 'Pick a date for this session.'
     }
-    if (bodyweight !== '' && !(bodyweight > 0)) {
+    if (bodyweight !== '' && Number(bodyweight) <= 0) {
       return 'Bodyweight must be a number above 0, or left blank.'
     }
     if (exercises.length === 0) {
@@ -190,7 +183,7 @@ function LogSession({ user, onUnsavedChange }) {
 
   if (editing && original === '') {
     return (
-      <div className="card">
+      <div className="card narrow-page">
         <p className="error">{error}</p>
         <Link to="/">Go to dashboard</Link>
       </div>
@@ -237,7 +230,7 @@ function LogSession({ user, onUnsavedChange }) {
           </div>
         </div>
 
-        <p className="quick-add-label">Add a main lift</p>
+        <p className="small-heading">Add a main lift</p>
         <div className="quick-add">
           {LIFTS.map((lift) => (
             <button
@@ -254,7 +247,7 @@ function LogSession({ user, onUnsavedChange }) {
       </div>
 
       {exercises.length === 0 && (
-        <p className="muted empty-log">No exercises yet. Add a main lift above or search for an accessory below.</p>
+        <p className="muted empty-state">No exercises yet. Add a main lift above or search for an accessory below.</p>
       )}
 
       {exercises.map((exercise) => (

@@ -2,7 +2,7 @@ import SetField from './SetField.jsx'
 import { roundedE1rm } from './calc.js'
 import { isBlankSet, isCompleteSet, parseSet } from './sets.js'
 
-function setE1rm(set) {
+function e1rmForSet(set) {
   if (!isCompleteSet(set)) {
     return null
   }
@@ -10,7 +10,7 @@ function setE1rm(set) {
 }
 
 function ExerciseCard({ exercise, onSetChange, onAddSet, onRemoveSet, onRemove }) {
-  const e1rms = exercise.sets.map((set) => (exercise.lift ? setE1rm(set) : null))
+  const e1rms = exercise.sets.map((set) => (exercise.lift ? e1rmForSet(set) : null))
   const completed = e1rms.filter((e1rm) => e1rm !== null)
 
   function handleRemove() {
@@ -35,7 +35,7 @@ function ExerciseCard({ exercise, onSetChange, onAddSet, onRemoveSet, onRemove }
             <th>Weight (lb)</th>
             <th>Reps</th>
             <th>RPE</th>
-            <th className="e1rm-heading">e1RM</th>
+            <th className="e1rm-heading">{exercise.lift && 'e1RM'}</th>
             <th></th>
           </tr>
         </thead>
@@ -57,7 +57,7 @@ function ExerciseCard({ exercise, onSetChange, onAddSet, onRemoveSet, onRemove }
 
       <div className="exercise-footer">
         <button type="button" className="btn" onClick={onAddSet}>+ Add set</button>
-        {exercise.lift && completed.length > 0 && (
+        {completed.length > 0 && (
           <p className="best-e1rm">Best e1RM: <strong>{Math.max(...completed)} lb</strong></p>
         )}
       </div>

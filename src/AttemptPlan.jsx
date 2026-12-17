@@ -5,9 +5,10 @@ function AttemptPlan({ sessions, onPickWeight }) {
   const rows = LIFTS.map((lift) => {
     const recent = recentBestE1rm(sessions, lift.key)
     if (recent === null) {
-      return { ...lift, recent: null, attempts: null }
+      return { ...lift, recent: null, attempts: null, stale: false }
     }
-    return { ...lift, recent, attempts: suggestAttempts(recent.e1rm) }
+    const stale = differenceInCalendarDays(new Date(), parseISO(recent.date)) > STALE_DAYS
+    return { ...lift, recent, attempts: suggestAttempts(recent.e1rm), stale }
   })
 
   const hasAllLifts = rows.every((row) => row.attempts !== null)
@@ -37,7 +38,7 @@ function AttemptPlan({ sessions, onPickWeight }) {
             <tr key={row.key}>
               <td>
                 {row.name}
-                {row.recent !== null && differenceInCalendarDays(new Date(), parseISO(row.recent.date)) > STALE_DAYS && (
+                {row.stale && (
                   <span className="attempt-stale">Last logged {format(parseISO(row.recent.date), 'MMM d')}</span>
                 )}
               </td>
@@ -45,7 +46,7 @@ function AttemptPlan({ sessions, onPickWeight }) {
                 <td colSpan="4" className="muted">Log a {row.name.toLowerCase()} set to see attempts</td>
               ) : (
                 <>
-                  <td className="muted">{Math.round(row.recent.e1rm)} lb</td>
+                  <td className="muted attempt-e1rm">{Math.round(row.recent.e1rm)} lb</td>
                   {row.attempts.map((weight, index) => (
                     <td key={index}>
                       <button type="button" className="btn attempt-weight" onClick={() => onPickWeight(weight)}>
