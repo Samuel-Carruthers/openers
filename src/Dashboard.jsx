@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { differenceInCalendarDays, parseISO } from 'date-fns'
 import { db, loadSessions } from './firebase.js'
-import { LIFTS, RECENT_DAYS, dotsScore, e1rmHistory } from './calc.js'
+import { LIFTS, RECENT_DAYS, dotsScore, dotsTopPercent, e1rmHistory } from './calc.js'
 import StatCard from './StatCard.jsx'
 import ProgressChart from './ProgressChart.jsx'
 import RecentSessions from './RecentSessions.jsx'
@@ -91,6 +91,12 @@ function Dashboard({ user }) {
   const total = hasAllLifts ? stats.reduce((sum, stat) => sum + stat.current, 0) : null
   const dots = total && bodyweight ? dotsScore(total, bodyweight, sex) : null
 
+  let dotsSub = 'Log all 3 lifts and bodyweight'
+  if (dots !== null) {
+    const group = sex === 'male' ? 'men' : 'women'
+    dotsSub = total.toLocaleString() + ' lb total · top ' + dotsTopPercent(dots, sex) + '% of raw ' + group
+  }
+
   return (
     <div>
       <div className="page-top">
@@ -118,7 +124,7 @@ function Dashboard({ user }) {
         <StatCard
           label="DOTS score"
           value={dots === null ? '--' : dots.toFixed(1)}
-          sub={dots === null ? 'Log all 3 lifts and bodyweight' : total.toLocaleString() + ' lb total at ' + bodyweight + ' lb'}
+          sub={dotsSub}
           summary
         />
       </div>

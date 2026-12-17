@@ -30,16 +30,17 @@ A login that can be used for demonstration purposes is "user@mail.com", with pas
 - Progress chart of e1RM over time that covers all logged sessions, with one lift highlighted at a time
 - Recent sessions list, with a button to show all sessions
 - DOTS score from your total and latest bodyweight, with a men's or women's category saved to your profile
+- DOTS comparison that shows where your score ranks among raw lifters in the OpenPowerlifting dataset
+- Rest timer on the log session page with 2, 3, and 5 minute options
 - View any past session from the sessions list, then edit it or delete it
 - Meet planner with your meet's name, date, and weight class and a countdown to meet day, which you can edit or delete
 - Suggested opener, second, and third attempts for each lift from your recent e1RM, with a planned total and a note when a lift has not been logged in over 8 weeks
+- Meet day mode on the meet date: record each attempt as made (easy, good, or hard) or missed, get the next attempt suggested, and see your meet total
 - Plate calculator that shows the plates for each side of the bar, and loads any suggested attempt with one click
 - Deployed with Firebase Hosting
 
 ### Stretch goals
 
-- Compare your DOTS score against real meet results from the [OpenPowerlifting dataset](https://openpowerlifting.gitlab.io/opl-csv/)
-- Rest timer between sets
 - Read-only share link so a coach can view your log
 
 ## Tech
@@ -50,18 +51,22 @@ A login that can be used for demonstration purposes is "user@mail.com", with pas
 - [Recharts](https://recharts.org) for the progress chart
 - [date-fns](https://date-fns.org) for formatting and comparing dates
 - [wger API](https://wger.de/en/software/api) for exercise search
+- [OpenPowerlifting](https://www.openpowerlifting.org) data for the DOTS comparison
 
 ## Data
 
 - `sessions`: one document per logged session with `userId`, `date`, `bodyweight`, `createdAt`, and a list of `exercises`. Each exercise has a `name`, a `lift` (`squat`, `bench`, `deadlift`, or `null` for accessories), a `wgerId`, and `sets` of `weight`, `reps`, and `rpe`.
 - `profiles`: one document per user (the document ID is the user's ID) with `userId` and `sex`, used for the DOTS category.
 - `meets`: one document per user (the document ID is the user's ID) with `userId`, `name`, `date`, and `weightClass` for their next meet.
+- On meet day, the meet document also stores `results`: for each lift, a list of attempts with `weight`, `made`, and `feel` (`easy`, `good`, `hard`, or `null` for a miss).
 
 ## Calculations
 
 - e1RM uses the Epley formula adjusted for RPE: `weight × (1 + (reps + (10 − RPE)) / 30)`. A set with no RPE counts as RPE 10, and a single at RPE 10 is just the weight.
 - DOTS converts the total and bodyweight to kg and uses the standard men's or women's DOTS coefficients.
 - Suggested attempts start from the best e1RM in the 4 weeks before the latest session for that lift. The opener is 90%, the second is 95%, and the third is 100%, each rounded to the nearest 5 lb.
+- The DOTS comparison uses `src/dotsPercentiles.js`, which holds the 1st to 99th percentile DOTS for men and for women. The numbers come from the [OpenPowerlifting](https://www.openpowerlifting.org) data downloaded on December 12, 2026, using each lifter's best DOTS in raw full-power meets (squat, bench, and deadlift): 290,796 men and 135,677 women.
+- On meet day, a missed attempt suggests the same weight again. A made attempt suggests about 6% more if it felt easy, 4% if good, and 2% if hard, rounded to the nearest 5 lb and always at least 5 lb more.
 - The plate calculator assumes a 45 lb bar and 45, 35, 25, 10, 5, and 2.5 lb plates, and loads the heaviest plates first.
 
 ## Project structure
@@ -71,18 +76,21 @@ A login that can be used for demonstration purposes is "user@mail.com", with pas
 - `src/index.css`: Shared styles (cards, buttons, form fields)
 - `src/firebase.js`: Sets up Firebase, exports `db` and `auth`, and loads sessions (`loadSessions`, `getOwnSession`)
 - `src/calc.js`: The list of main lifts plus the e1RM, DOTS, attempt, and plate calculations
+- `src/dotsPercentiles.js`: DOTS percentiles from OpenPowerlifting, used for the DOTS comparison
 - `src/wger.js`: Loads the wger exercise list and searches it
 - `src/NavBar.jsx` / `NavBar.css`: The top navigation bar, log out button, and unsaved-session warning
 - `src/Login.jsx`, `src/Signup.jsx`, `src/Auth.css`: The log in and sign up pages
 - `src/Dashboard.jsx` / `Dashboard.css`: The home page
 - `src/StatCard.jsx`, `src/ProgressChart.jsx`, `src/RecentSessions.jsx`: Pieces of the dashboard
 - `src/LogSession.jsx` / `LogSession.css`: The log session form
+- `src/RestTimer.jsx`: The rest timer on the log session page
 - `src/ExerciseCard.jsx`, `src/SetField.jsx`: One exercise and one set row in the log form
 - `src/ExerciseSearch.jsx` / `ExerciseSearch.css`: Accessory exercise search
 - `src/sets.js`: Helpers for checking and converting sets
 - `src/SessionDetail.jsx` / `SessionDetail.css`: One past session, with edit and delete buttons (editing reuses the log session form)
 - `src/MeetPlanner.jsx` / `MeetPlanner.css`: The meet planner page
 - `src/MeetForm.jsx`, `src/MeetCountdown.jsx`: Adding or editing your meet, and the countdown card
+- `src/MeetDay.jsx`: Meet day mode for recording attempts on the meet date
 - `src/AttemptPlan.jsx`, `src/PlateCalculator.jsx`: Suggested attempts and the plate calculator
 - `src/NotFound.jsx`: The page shown for unknown URLs
 - `src/assets/`: Image assets

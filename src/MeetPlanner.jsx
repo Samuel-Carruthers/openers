@@ -3,6 +3,7 @@ import { doc, getDoc } from 'firebase/firestore'
 import { db, loadSessions } from './firebase.js'
 import MeetForm from './MeetForm.jsx'
 import MeetCountdown from './MeetCountdown.jsx'
+import MeetDay from './MeetDay.jsx'
 import AttemptPlan from './AttemptPlan.jsx'
 import PlateCalculator from './PlateCalculator.jsx'
 import './MeetPlanner.css'
@@ -67,6 +68,15 @@ function MeetPlanner({ user }) {
           meet={meet}
           onEdit={() => setEditing(true)}
           onDeleted={() => setMeet(null)}
+        />
+      )}
+
+      {meet !== null && !editing && (
+        <MeetDay
+          user={user}
+          meet={meet}
+          sessions={sessions}
+          onSaved={(results) => setMeet({ ...meet, results })}
         />
       )}
 

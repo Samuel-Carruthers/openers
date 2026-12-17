@@ -3,6 +3,25 @@
   margin: 0;
 }
 
+.meet-day-lift {
+  margin-bottom: 16px;
+}
+
+.meet-day-lift input {
+  max-width: 240px;
+}
+
+.meet-day-attempt {
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+
+.meet-day-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .attempt-note {
   font-size: 13px;
   margin: 0 0 8px;

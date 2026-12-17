@@ -1,4 +1,5 @@
 import { differenceInCalendarDays, parseISO } from 'date-fns'
+import { DOTS_PERCENTILES } from './dotsPercentiles.js'
 
 const LB_TO_KG = 0.45359237
 
@@ -70,6 +71,11 @@ export function dotsScore(totalLb, bodyweightLb, sex) {
   return (lbToKg(totalLb) * 500) / denominator
 }
 
+export function dotsTopPercent(dots, sex) {
+  const below = DOTS_PERCENTILES[sex].filter((value) => dots > value).length
+  return 100 - below
+}
+
 export function recentBestE1rm(sessions, lift) {
   const rows = e1rmHistory(sessions, lift)
 
@@ -91,6 +97,20 @@ const ATTEMPT_PERCENTS = [0.9, 0.95, 1]
 
 export function suggestAttempts(e1rm) {
   return ATTEMPT_PERCENTS.map((percent) => Math.round((e1rm * percent) / 5) * 5)
+}
+
+const FEEL_INCREASE = { easy: 0.06, good: 0.04, hard: 0.02 }
+
+export function nextAttempt(opener, attempts) {
+  if (attempts.length === 0) {
+    return opener
+  }
+  const last = attempts[attempts.length - 1]
+  if (!last.made) {
+    return last.weight
+  }
+  const increased = Math.round((last.weight * (1 + FEEL_INCREASE[last.feel])) / 5) * 5
+  return Math.max(increased, last.weight + 5)
 }
 
 export const BAR_WEIGHT = 45

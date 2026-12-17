@@ -40,6 +40,9 @@ function MeetForm({ user, meet, onSaved, onCancel }) {
       date,
       weightClass: weightClass.trim(),
     }
+    if (meet && meet.results && date === meet.date) {
+      newMeet.results = meet.results
+    }
 
     setSaving(true)
     try {

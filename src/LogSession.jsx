@@ -6,6 +6,7 @@ import { db, getOwnSession } from './firebase.js'
 import { LIFTS } from './calc.js'
 import ExerciseCard from './ExerciseCard.jsx'
 import ExerciseSearch from './ExerciseSearch.jsx'
+import RestTimer from './RestTimer.jsx'
 import { isBlankSet, isCompleteSet, newExercise, newSet, parseSet } from './sets.js'
 import './LogSession.css'
 
@@ -245,6 +246,8 @@ function LogSession({ user, onUnsavedChange }) {
           ))}
         </div>
       </div>
+
+      {!editing && <RestTimer />}
 
       {exercises.length === 0 && (
         <p className="muted empty-state">No exercises yet. Add a main lift above or search for an accessory below.</p>
