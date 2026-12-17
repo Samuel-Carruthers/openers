@@ -2,7 +2,9 @@
 
 Openers is a powerlifting training log and meet planner built for HCDE 438 at the University of Washington. Lifters log their squat, bench press, deadlift, and accessory work, track their estimated one rep max (e1RM) for each lift over time, and see their DOTS score. All weights are in pounds (lb).
 
-Live site: [add your Firebase Hosting URL]
+Live site: https://openers-ceeba.web.app/
+
+A login that can be used for demonstration purposes is "user@mail.com", with password "password". This login has 8 weeks of pre populated session data, as well as a meet already added.
 
 ## Powerlifting terms
 
