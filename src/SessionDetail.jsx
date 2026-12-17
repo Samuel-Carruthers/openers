@@ -69,7 +69,7 @@ function SessionDetail({ user }) {
             {session.bodyweight ? 'Bodyweight ' + session.bodyweight + ' lb' : 'Bodyweight not logged'}
           </p>
         </div>
-        <div className="session-actions">
+        <div className="button-row">
           <Link to={'/sessions/' + sessionId + '/edit'} className="btn">Edit</Link>
           <button type="button" className="btn btn-danger" onClick={handleDelete} disabled={deleting}>
             {deleting ? 'Deleting…' : 'Delete'}
