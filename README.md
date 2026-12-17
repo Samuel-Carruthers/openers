@@ -29,7 +29,7 @@ Live site: [add your Firebase Hosting URL]
 - Recent sessions list, with a button to show all sessions
 - DOTS score from your total and latest bodyweight, with a men's or women's category saved to your profile
 - View any past session from the sessions list, then edit it or delete it
-- Meet planner with your meet's name, date, and weight class and a countdown to meet day
+- Meet planner with your meet's name, date, and weight class and a countdown to meet day, which you can edit or delete
 - Suggested opener, second, and third attempts for each lift from your recent e1RM, with a planned total and a note when a lift has not been logged in over 8 weeks
 - Plate calculator that shows the plates for each side of the bar, and loads any suggested attempt with one click
 - Deployed with Firebase Hosting

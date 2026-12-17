@@ -62,7 +62,12 @@ function MeetPlanner({ user }) {
           onCancel={meet ? () => setEditing(false) : null}
         />
       ) : (
-        <MeetCountdown meet={meet} onEdit={() => setEditing(true)} />
+        <MeetCountdown
+          user={user}
+          meet={meet}
+          onEdit={() => setEditing(true)}
+          onDeleted={() => setMeet(null)}
+        />
       )}
 
       <AttemptPlan sessions={sessions} onPickWeight={(weight) => setPlateWeight(String(weight))} />
